@@ -238,11 +238,9 @@ void main() {
     );
     expect(find.text('Moderation Queue (2 Pending)'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Approve').first,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Approve').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approve').first);
     await tester.pumpAndSettle();
@@ -277,6 +275,18 @@ void main() {
     expect(find.text('SUPER ADMIN'), findsOneWidget);
     expect(find.text('SUPER ADMIN COMMAND CENTER'), findsOneWidget);
     expect(find.text('7 Allowed Categories Distribution'), findsOneWidget);
+    expect(find.text('View All'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('View All'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('View All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Platform Content & Requests Oversight'), findsOneWidget);
+    await tester.tap(find.text('Overview'));
+    await tester.pumpAndSettle();
 
     // Switch to Users tab and filter by Male.
     await tester.tap(find.text('Users'));

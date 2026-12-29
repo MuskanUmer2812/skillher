@@ -561,13 +561,26 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
             const SizedBox(height: 20),
 
             // Moderation Queue (WF-14)
-            Text(
-              'Moderation Queue ($totalPending Pending)',
-              style: const TextStyle(
-                color: SkillHerTheme.navy,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Moderation Queue ($totalPending Pending)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: SkillHerTheme.navy,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _tabIndex = 3),
+                  child: const Text('View All'),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             if (totalPending == 0)
@@ -1118,16 +1131,31 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                     trailing: Wrap(
                       spacing: 4,
                       children: [
-                        if (s.status != ListingStatus.active)
+                        if (s.status != ListingStatus.active) ...[
                           IconButton(
                             tooltip: 'Approve',
                             icon: const Icon(
                               Icons.check_circle_outline,
                               color: Colors.green,
                             ),
-                            onPressed: () =>
-                                state.moderateService(s.serviceId, true),
+                            onPressed: () {
+                              state.moderateService(s.serviceId, true);
+                              _showSnack('Approved service "${s.title}".');
+                            },
                           ),
+                          if (s.status == ListingStatus.pendingReview)
+                            IconButton(
+                              tooltip: 'Reject',
+                              icon: const Icon(
+                                Icons.cancel_outlined,
+                                color: SkillHerTheme.rose,
+                              ),
+                              onPressed: () {
+                                state.moderateService(s.serviceId, false);
+                                _showSnack('Rejected service "${s.title}".');
+                              },
+                            ),
+                        ],
                         IconButton(
                           tooltip: s.isActive ? 'Pause' : 'Resume',
                           icon: Icon(
@@ -1136,8 +1164,14 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                                 : Icons.play_circle_outline,
                             color: SkillHerTheme.teal,
                           ),
-                          onPressed: () =>
-                              state.toggleServicePause(s.serviceId),
+                          onPressed: () {
+                            state.toggleServicePause(s.serviceId);
+                            _showSnack(
+                              s.isActive
+                                  ? 'Paused "${s.title}".'
+                                  : 'Resumed "${s.title}".',
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -1158,14 +1192,35 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                     ),
                     trailing: t.status == ListingStatus.active
                         ? const Icon(Icons.check_circle, color: Colors.green)
-                        : IconButton(
-                            tooltip: 'Approve',
-                            icon: const Icon(
-                              Icons.check_circle_outline,
-                              color: SkillHerTheme.teal,
-                            ),
-                            onPressed: () =>
-                                state.moderateTutorial(t.tutorialId, true),
+                        : Wrap(
+                            spacing: 4,
+                            children: [
+                              IconButton(
+                                tooltip: 'Approve',
+                                icon: const Icon(
+                                  Icons.check_circle_outline,
+                                  color: Colors.green,
+                                ),
+                                onPressed: () {
+                                  state.moderateTutorial(t.tutorialId, true);
+                                  _showSnack('Approved tutorial "${t.title}".');
+                                },
+                              ),
+                              if (t.status == ListingStatus.pendingReview)
+                                IconButton(
+                                  tooltip: 'Reject',
+                                  icon: const Icon(
+                                    Icons.cancel_outlined,
+                                    color: SkillHerTheme.rose,
+                                  ),
+                                  onPressed: () {
+                                    state.moderateTutorial(t.tutorialId, false);
+                                    _showSnack(
+                                      'Rejected tutorial "${t.title}".',
+                                    );
+                                  },
+                                ),
+                            ],
                           ),
                   ),
                 ),
@@ -1180,7 +1235,9 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
-                      '${r.customerName} → ${r.providerName} • ${r.preferredDate}',
+                      '${r.customerName} → ${r.providerName} • ${r.preferredDate}'
+                      '${r.rating != null ? ' • ${r.rating}★' : ''}'
+                      '${r.paymentNote != null ? ' • ${r.paymentNote}' : ''}',
                     ),
                     trailing: Chip(
                       label: Text(
