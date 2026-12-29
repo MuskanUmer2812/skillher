@@ -1,0 +1,295 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:skillher/core/state/skillher_app_state.dart';
+import 'package:skillher/core/theme/skillher_theme.dart';
+import 'package:skillher/features/admin/admin_console_page.dart';
+import 'package:skillher/features/chat/chat_list_page.dart';
+import 'package:skillher/features/home/models/home_models.dart';
+import 'package:skillher/features/learn/learn_page.dart';
+import 'package:skillher/features/notifications/notifications_page.dart';
+import 'package:skillher/features/profile/profile_page.dart';
+import 'package:skillher/features/requests/service_requests_page.dart';
+import 'package:skillher/features/services/services_marketplace_page.dart';
+import 'package:skillher/main.dart';
+import 'package:skillher/widgets/skillher_scope.dart';
+
+void main() {
+  testWidgets('UC-01 Admin login routes directly to AdminConsolePage (WF-14)',
+      (tester) async {
+    await tester.pumpWidget(const SkillHerApp(showOnboarding: false));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'admin@skillher.pk');
+    await tester.enterText(fields.at(1), 'admin1234');
+
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin Console'), findsOneWidget);
+    expect(find.text('SUPER ADMIN'), findsOneWidget);
+  });
+
+  testWidgets('UC-03 & UC-04: LearnPage filters, opens WF-06 Teacher & Chat',
+      (tester) async {
+    final state = SkillHerAppState();
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const Scaffold(body: LearnPage()),
+        ),
+      ),
+    );
+
+    expect(find.text('Learn Skills'), findsOneWidget);
+
+    // Filter by PDF Guide and verify PDF tutorial appears.
+    await tester.tap(find.text('PDF Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('SEO Content Writing Kit'), findsWidgets);
+
+    // Switch to Teachers filter (scroll horizontal ChoiceChip ListView) and open Sara Khan profile (WF-06).
+    final horizontalChipScrollable = find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+      ),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Teachers'),
+      120,
+      scrollable: horizontalChipScrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Teachers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verified Teachers & Mentors'), findsOneWidget);
+
+    final verticalLearnScrollable = find.descendant(
+      of: find.byType(LearnPage),
+      matching: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Sara Khan'),
+      150,
+      scrollable: verticalLearnScrollable,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sara Khan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Teacher / Tutor'), findsOneWidget);
+    expect(find.text('Message Teacher'), findsOneWidget);
+
+    // Save tutor and initiate chat (WF-11).
+    await tester.tap(find.text('Saved Tutor ✓'));
+    await tester.pump();
+    expect(find.text('Save Tutor'), findsOneWidget);
+
+    await tester.tap(find.text('Message Teacher'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sara Khan'), findsOneWidget);
+    expect(find.text('Mentorship Q&A with Sara'), findsOneWidget);
+    expect(find.textContaining('Assalam-o-Alaikum!'), findsOneWidget);
+  });
+
+  testWidgets('UC-07: ServicesMarketplacePage sorts & hides FAB for Male user',
+      (tester) async {
+    final state = SkillHerAppState();
+    state.signInWithEmail('usman@skillher.pk');
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const Scaffold(body: ServicesMarketplacePage()),
+        ),
+      ),
+    );
+
+    expect(find.text('Services Marketplace'), findsOneWidget);
+    expect(find.text('Open: M / F'), findsOneWidget);
+    // Male customer must NOT see '+ Post Service' FAB (WF-07 rule).
+    expect(find.text('Post Service'), findsNothing);
+
+    // Switch to woman provider -> FAB appears.
+    state.signInWithEmail('ayesha@skillher.pk');
+    await tester.pumpAndSettle();
+    expect(find.text('Post Service'), findsOneWidget);
+  });
+
+  testWidgets('UC-08: ServiceRequestsPage Accept, Decline & Sent Cancel Guard',
+      (tester) async {
+    final state = SkillHerAppState();
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const ServiceRequestsPage(),
+        ),
+      ),
+    );
+
+    // Received tab shows incoming pending request req_8821 for Ayesha.
+    expect(find.text('Custom Bridal Stitching'), findsOneWidget);
+    expect(find.text('Accept'), findsOneWidget);
+    expect(find.text('Decline'), findsOneWidget);
+
+    await tester.tap(find.text('Accept'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark Done'), findsOneWidget);
+
+    await tester.tap(find.text('Mark Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('DONE'), findsWidgets);
+
+    // Switch to Sent tab and test Cancel Request on req_8822.
+    await tester.tap(find.textContaining('Sent ('));
+    await tester.pumpAndSettle();
+    expect(find.text('Logo & Brand Kit'), findsOneWidget);
+    await tester.tap(find.text('Cancel Request'));
+    await tester.pumpAndSettle();
+    expect(find.text('CANCELLED'), findsOneWidget);
+  });
+
+  testWidgets('UC-09: ChatScreen sends message & NotificationsPage marks read',
+      (tester) async {
+    final state = SkillHerAppState();
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const Scaffold(body: ChatListPage()),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Usman Ali'));
+    await tester.pumpAndSettle();
+    expect(find.text('Re: Custom Bridal Stitching'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'Measurements confirmed, thank you!',
+    );
+    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Measurements confirmed, thank you!'), findsOneWidget);
+
+    // Verify NotificationsPage (WF-12) Mark Read action on a fresh navigator root.
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          key: const ValueKey('notifications_app'),
+          theme: SkillHerTheme.lightTheme,
+          home: const NotificationsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(state.unreadNotificationsCount, greaterThan(0));
+    await tester.tap(find.text('Mark Read'));
+    await tester.pumpAndSettle();
+    expect(state.unreadNotificationsCount, 0);
+  });
+
+  testWidgets('UC-02: ProfilePage updates profile & adds portfolio work',
+      (tester) async {
+    final state = SkillHerAppState();
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: Scaffold(
+            body: ProfilePage(
+              onSwitchRoleTap: () {},
+              onSignOutTap: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Ayesha Younas'), findsOneWidget);
+    await tester.tap(find.text('Edit Profile'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), 'Peshawar');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Peshawar'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('+ Add Work'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('+ Add Work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Add Work'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Velvet Shawl');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Velvet Shawl'), findsOneWidget);
+  });
+
+  testWidgets('UC-10: Admin broadcast & category disable updates active list',
+      (tester) async {
+    final state = SkillHerAppState();
+    state.signInWithEmail('admin@skillher.pk');
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const AdminConsolePage(),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.campaign_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField).at(0),
+      'Freelancing Bootcamp',
+    );
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'Live session this Friday at 4 PM.',
+    );
+    await tester.tap(find.text('Send Alert'));
+    await tester.pumpAndSettle();
+    expect(
+      state.notifications.any((n) => n.title == 'Freelancing Bootcamp'),
+      isTrue,
+    );
+
+    // Disable Stitching category and verify stitching services hide from activeServices.
+    await tester.tap(find.text('Cats.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1. Stitching'));
+    await tester.pumpAndSettle();
+    expect(
+      state.activeServices.where((s) => s.categoryId == 'stitching'),
+      isEmpty,
+    );
+    expect(SkillHerHomeData.isCategoryAllowed('cooking'), isFalse);
+  });
+}

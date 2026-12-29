@@ -1,0 +1,314 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:skillher/core/state/skillher_app_state.dart';
+import 'package:skillher/core/theme/skillher_theme.dart';
+import 'package:skillher/features/admin/admin_console_page.dart';
+import 'package:skillher/features/auth/login_page.dart';
+import 'package:skillher/features/auth/register_page.dart';
+import 'package:skillher/features/create/create_listing_page.dart';
+import 'package:skillher/features/home/home_page.dart';
+import 'package:skillher/features/home/models/home_models.dart';
+import 'package:skillher/main.dart';
+import 'package:skillher/widgets/skillher_scope.dart';
+
+void main() {
+  testWidgets('WF-01 Onboarding opens and navigates to WF-02 Login',
+      (tester) async {
+    await tester.pumpWidget(const SkillHerApp());
+
+    expect(find.text('SkillHer'), findsOneWidget);
+    expect(find.text('Build Skills. Grow Income.'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.tap(find.text('Already have an account? Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('Voice Guide'), findsOneWidget);
+    expect(find.text('EN'), findsNothing);
+    expect(find.text('اردو'), findsNothing);
+  });
+
+  testWidgets('WF-02 Login validates fields, toggles password & Voice Guide',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SkillHerTheme.lightTheme,
+        home: const LoginPage(),
+      ),
+    );
+
+    await tester.tap(find.text('Voice Guide'));
+    await tester.pump();
+    expect(
+      find.textContaining('Enter your email and 8-character password'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+
+    expect(find.text('Please enter your email address'), findsOneWidget);
+    expect(find.text('Please enter your password'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pump();
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+  });
+
+  testWidgets('WF-03 Register enforces male role rules & creates account',
+      (tester) async {
+    final state = SkillHerAppState();
+    String? registeredEmail;
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: RegisterPage(
+            onRegistered: (email) => registeredEmail = email,
+          ),
+        ),
+      ),
+    );
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Usman Ali');
+    await tester.enterText(fields.at(1), 'usman.new@skillher.pk');
+    await tester.enterText(fields.at(3), 'password123');
+
+    await tester.ensureVisible(find.text('Male'));
+    await tester.tap(find.text('Male'));
+    await tester.pump();
+
+    final createBtn = find.widgetWithText(FilledButton, 'Create Account');
+    await tester.scrollUntilVisible(
+      createBtn,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pumpAndSettle();
+
+    expect(registeredEmail, 'usman.new@skillher.pk');
+    expect(state.currentUser.roles, contains(SkillHerRole.customer));
+    expect(state.currentUser.roles, isNot(contains(SkillHerRole.provider)));
+  });
+
+  testWidgets(
+      'WF-04 HomePage navigates from Login, enforces 7 categories & Urdu toggle',
+      (tester) async {
+    await tester.pumpWidget(const SkillHerApp(showOnboarding: false));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'ayesha@skillher.pk');
+    await tester.enterText(fields.at(1), 'secret123');
+
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Assalam-o-Alaikum,'), findsOneWidget);
+    expect(find.text('Ayesha'), findsOneWidget);
+    expect(find.text('Voice Guide'), findsNothing);
+    expect(find.text('Cooking'), findsNothing);
+    expect(SkillHerHomeData.allowedCategories.length, 7);
+
+    // Toggle EN -> اردو RTL and back to EN.
+    await tester.tap(find.text('اردو'));
+    await tester.pump();
+    expect(find.text('السلام علیکم،'), findsOneWidget);
+    expect(find.text('سلائی'), findsOneWidget);
+    await tester.tap(find.text('EN'));
+    await tester.pump();
+
+    // Switch across the 5 bottom tabs (Home, Learn, Services, Chat, Profile).
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+    expect(find.text('Learn Skills'), findsOneWidget);
+
+    await tester.tap(find.text('Services'));
+    await tester.pumpAndSettle();
+    expect(find.text('Services Marketplace'), findsOneWidget);
+    expect(find.text('Open: M / F'), findsOneWidget);
+
+    await tester.tap(find.text('Chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Messages'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('My Profile'), findsOneWidget);
+  });
+
+  testWidgets('WF-04 -> WF-08 3-tap booking flow works end-to-end',
+      (tester) async {
+    final state = SkillHerAppState();
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const HomePage(userEmail: 'ayesha@skillher.pk'),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Stitching'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Custom Stitching'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom Stitching'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Service Details'), findsOneWidget);
+    await tester.tap(find.text('Request Service'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 formal suits'), findsOneWidget);
+    await tester.tap(find.text('2 formal suits'));
+    await tester.pump();
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Request sent for "Custom Stitching"'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('WF-13 CreateListing blocks Cooking & WF-14 Admin moderates',
+      (tester) async {
+    final state = SkillHerAppState();
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const CreateListingPage(initialIsService: true),
+        ),
+      ),
+    );
+
+    // Attempt to create a Cooking listing -> must be blocked by SRS rule.
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Home Cooking Service');
+    await tester.enterText(fields.at(2), 'Biryani & snacks');
+    await tester.scrollUntilVisible(
+      find.text('Submit for Review'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit for Review'));
+    await tester.pump();
+    expect(
+      find.text('Cooking / Recipe / Baking content is excluded by SRS.'),
+      findsOneWidget,
+    );
+
+    // Now test WF-14 Admin Console moderation approval.
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const AdminConsolePage(),
+        ),
+      ),
+    );
+
+    expect(find.text('Admin Console'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Moderation Queue (2 Pending)'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Moderation Queue (2 Pending)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Approve').first,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approve').first);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Moderation Queue (1 Pending)'),
+      -120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Moderation Queue (1 Pending)'), findsOneWidget);
+  });
+
+  testWidgets('Super Admin Panel supports desktop sidebar, users & categories',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final state = SkillHerAppState();
+    state.signInWithEmail('admin@skillher.pk');
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const AdminConsolePage(),
+        ),
+      ),
+    );
+
+    expect(find.text('SUPER ADMIN'), findsOneWidget);
+    expect(find.text('SUPER ADMIN COMMAND CENTER'), findsOneWidget);
+    expect(find.text('7 Allowed Categories Distribution'), findsOneWidget);
+
+    // Switch to Users tab and filter by Male.
+    await tester.tap(find.text('Users'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ayesha Younas'), findsOneWidget);
+    await tester.tap(find.text('Male'));
+    await tester.pumpAndSettle();
+    expect(find.text('Usman Ali'), findsOneWidget);
+    expect(find.text('Ayesha Younas'), findsNothing);
+
+    // Switch to Cats. tab and verify Cooking block.
+    await tester.tap(find.text('Cats.'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Rule Active: "Cooking" category blocked'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Add Cat.'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Cooking');
+    await tester.tap(find.text('Check Rule'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('strictly prohibited'),
+      findsOneWidget,
+    );
+
+    // Switch to Content tab and verify Requests sub-tab.
+    await tester.tap(find.text('Content'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Requests ('));
+    await tester.pumpAndSettle();
+    expect(find.text('Custom Bridal Stitching'), findsOneWidget);
+  });
+}

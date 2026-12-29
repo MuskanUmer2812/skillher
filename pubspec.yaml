@@ -1,0 +1,26 @@
+name: skillher
+description: SkillHer - A Flutter-Based Skill Learning and Earning Platform for Women.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Sprint 1/2 Firebase stack specified in SkillHer_System_Design_Document.pdf:
+  # firebase_core: ^3.x
+  # firebase_auth: ^5.x
+  # cloud_firestore: ^5.x
+  # firebase_storage: ^12.x
+  # firebase_messaging: ^15.x
+  # google_sign_in: ^6.x
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
