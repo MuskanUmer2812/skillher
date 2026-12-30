@@ -74,9 +74,9 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Color(0xFF5B2D90),
+                          color: SkillHerTheme.navy,
                           fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -87,13 +87,14 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFCE7F3),
+                        color: SkillHerTheme.infoSurface,
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFF99F6E4)),
                       ),
                       child: const Text(
                         'Open: M / F',
                         style: TextStyle(
-                          color: Color(0xFFDB2777),
+                          color: Color(0xFF0F766E),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -137,12 +138,12 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFF1D4EA)),
+                          border: Border.all(color: SkillHerTheme.border),
                         ),
                         child: const Text(
                           'Sort ▾',
                           style: TextStyle(
-                            color: Color(0xFF5B2D90),
+                            color: SkillHerTheme.navy,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -160,11 +161,11 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                       ChoiceChip(
                         label: const Text('All (7)'),
                         selected: _selectedCatId == null,
-                        selectedColor: const Color(0xFF7C3AED),
+                        selectedColor: SkillHerTheme.indigo,
                         labelStyle: TextStyle(
                           color: _selectedCatId == null
                               ? Colors.white
-                              : const Color(0xFF5B2D90),
+                              : SkillHerTheme.navy,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -177,11 +178,11 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                           child: ChoiceChip(
                             label: Text(cat.label),
                             selected: _selectedCatId == cat.id,
-                            selectedColor: const Color(0xFF7C3AED),
+                            selectedColor: SkillHerTheme.indigo,
                             labelStyle: TextStyle(
                               color: _selectedCatId == cat.id
                                   ? Colors.white
-                                  : const Color(0xFF5B2D90),
+                                  : SkillHerTheme.navy,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -195,96 +196,101 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                 ),
                 const SizedBox(height: 14),
                 ...list.map(
-                  (service) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ServiceDetailPage(service: service),
-                          ),
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFF1D4EA)),
-                          boxShadow: const <BoxShadow>[
-                            BoxShadow(
-                              color: Color(0x148B5CF6),
-                              blurRadius: 14,
-                              offset: Offset(0, 5),
+                  (service) {
+                    final palette =
+                        SkillHerTheme.categoryPalette(service.categoryId);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  ServiceDetailPage(service: service),
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 66,
-                              height: 66,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: <Color>[
-                                    Color(0xFFFCE7F3),
-                                    Color(0xFFF3E8FF),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(18),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: SkillHerTheme.border),
+                            boxShadow: SkillHerTheme.elevatedShadow,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 66,
+                                height: 66,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: <Color>[
+                                      palette.gradStart,
+                                      palette.gradEnd,
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Center(
+                                  child: CircleAvatar(
+                                    radius: 20,
+                                    backgroundColor: palette.circleBg,
+                                    child: Icon(
+                                      service.icon,
+                                      color: palette.iconColor,
+                                      size: 22,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      service.categoryLabel,
+                                      style: const TextStyle(
+                                        color: SkillHerTheme.teal,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      service.title,
+                                      style: const TextStyle(
+                                        color: SkillHerTheme.navy,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${service.providerName} • ${service.deliveryMode}',
+                                      style: const TextStyle(
+                                        color: SkillHerTheme.textSecondary,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}',
+                                      style: const TextStyle(
+                                        color: SkillHerTheme.rose,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ],
                                 ),
-                                borderRadius: BorderRadius.circular(14),
                               ),
-                              child: Icon(
-                                service.icon,
-                                color: const Color(0xFF7C3AED),
-                                size: 30,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    service.categoryLabel,
-                                    style: const TextStyle(
-                                      color: SkillHerTheme.teal,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  Text(
-                                    service.title,
-                                    style: const TextStyle(
-                                      color: Color(0xFF5B2D90),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${service.providerName} • ${service.deliveryMode}',
-                                    style: const TextStyle(
-                                      color: Color(0xFF7A688A),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}',
-                                    style: const TextStyle(
-                                      color: Color(0xFFDB2777),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),

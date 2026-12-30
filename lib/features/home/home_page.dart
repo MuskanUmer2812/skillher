@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/hci/skillher_hci.dart';
 import '../../core/models/skillher_models.dart';
 import '../../core/state/skillher_app_state.dart';
+import '../../core/theme/skillher_theme.dart';
 import '../../widgets/skillher_scope.dart';
 import '../admin/admin_console_page.dart';
 import '../auth/login_page.dart';
@@ -14,47 +15,42 @@ import '../profile/profile_page.dart';
 import '../requests/service_requests_page.dart';
 import '../services/service_detail_page.dart';
 import '../services/services_marketplace_page.dart';
+import 'client_home_view.dart';
 import 'models/home_models.dart';
+
+/// Portal view selector separating Freelancer and Client Home Dashboards.
+enum SkillHerPortal { freelancer, client }
 
 /// Convenient alias so [HomePage] can also be referenced as [HomeDashboard] (WF-04).
 typedef HomeDashboard = HomePage;
 
-/// Soft pink and purple color palette crafted for the women-centered Home Dashboard.
+/// Bright, vibrant, gender-inclusive palette built on SkillHerTheme tokens.
 class _WomenTheme {
   _WomenTheme._();
 
-  // Gentle blush-to-lavender background gradient colors.
-  static const Color bgTop = Color(0xFFFFF5F9);
-  static const Color bgBottom = Color(0xFFF6F0FF);
+  // Luminous sky-indigo to mint-aqua to soft berry gradient background.
+  static const Color bgTop = SkillHerTheme.bgTop;
+  static const Color bgMid = SkillHerTheme.bgMid;
+  static const Color bgBottom = SkillHerTheme.bgBottom;
 
-  // Core feminine purple and soft pink brand accents.
-  static const Color deepPurple = Color(0xFF5B2D90);
-  static const Color purple = Color(0xFF7C3AED);
-  static const Color pink = Color(0xFFEC4899);
-  static const Color deepPink = Color(0xFFDB2777);
+  // Vibrant jewel-tone accents balanced for both Female and Male users.
+  static const Color deepPurple = SkillHerTheme.navy;
+  static const Color purple = SkillHerTheme.indigo;
+  static const Color teal = SkillHerTheme.teal;
+  static const Color pink = SkillHerTheme.teal;
+  static const Color deepPink = SkillHerTheme.rose;
 
-  // Elevated card surfaces, pastel tints, and readable text tones.
-  static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color softPink = Color(0xFFFCE7F3);
-  static const Color softPurple = Color(0xFFF3E8FF);
-  static const Color softBorder = Color(0xFFF1D4EA);
-  static const Color mutedText = Color(0xFF7A688A);
+  // Crisp elevated card surfaces, tinted chips, and high-contrast text tones.
+  static const Color cardSurface = SkillHerTheme.cardSurface;
+  static const Color softPink = SkillHerTheme.infoSurface;
+  static const Color softPurple = SkillHerTheme.indigoTint;
+  static const Color softBorder = SkillHerTheme.border;
+  static const Color mutedText = SkillHerTheme.textSecondary;
 
-  // Shared rounded corner radii and soft lavender-pink card shadow.
+  // Shared rounded corner radii and elevated indigo-teal card shadows.
   static const double cardRadius = 18.0;
   static const double innerRadius = 14.0;
-  static const List<BoxShadow> cardShadows = <BoxShadow>[
-    BoxShadow(
-      color: Color(0x168B5CF6),
-      blurRadius: 16,
-      offset: Offset(0, 6),
-    ),
-    BoxShadow(
-      color: Color(0x0FEC4899),
-      blurRadius: 6,
-      offset: Offset(0, 2),
-    ),
-  ];
+  static const List<BoxShadow> cardShadows = SkillHerTheme.elevatedShadow;
 }
 
 /// WF-04 Adaptive Home Dashboard & 5-Tab Navigation Shell aligned with
@@ -66,17 +62,21 @@ class HomePage extends StatefulWidget {
     this.userEmail = 'ayesha@skillher.pk',
     this.userName,
     this.initialRole = SkillHerRole.provider,
-    this.availableRoles = SkillHerRole.values,
+    this.availableRoles,
     this.initialIsUrdu = false,
     this.onLanguageChanged,
+    this.forcedPortal,
+    this.isAdminPreview = false,
   });
 
   final String userEmail;
   final String? userName;
   final SkillHerRole initialRole;
-  final List<SkillHerRole> availableRoles;
+  final List<SkillHerRole>? availableRoles;
   final bool initialIsUrdu;
   final ValueChanged<bool>? onLanguageChanged;
+  final SkillHerPortal? forcedPortal;
+  final bool isAdminPreview;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -163,46 +163,10 @@ class _HomePageState extends State<HomePage> {
     return '${digits.substring(0, splitIndex)},${digits.substring(splitIndex)}';
   }
 
-  /// Maps each of the 7 SRS categories to a distinct pastel circle & icon color.
-  ({Color circleBg, Color iconColor}) _categoryCircleColors(String categoryId) {
-    switch (categoryId) {
-      case 'stitching':
-        return (
-          circleBg: const Color(0xFFFCE7F3),
-          iconColor: const Color(0xFFDB2777),
-        );
-      case 'makeup-beauty':
-        return (
-          circleBg: const Color(0xFFF3E8FF),
-          iconColor: const Color(0xFF7C3AED),
-        );
-      case 'graphic-design':
-        return (
-          circleBg: const Color(0xFFFFE4EC),
-          iconColor: const Color(0xFFE11D48),
-        );
-      case 'content-writing':
-        return (
-          circleBg: const Color(0xFFEDE9FE),
-          iconColor: const Color(0xFF6D28D9),
-        );
-      case 'digital-marketing':
-        return (
-          circleBg: const Color(0xFFFAE8FF),
-          iconColor: const Color(0xFFA21CAF),
-        );
-      case 'web-development':
-        return (
-          circleBg: const Color(0xFFFDF2F8),
-          iconColor: const Color(0xFFBE185D),
-        );
-      default:
-        return (
-          circleBg: const Color(0xFFF5F3FF),
-          iconColor: const Color(0xFF5B2D90),
-        );
-    }
-  }
+  /// Maps each of the 7 SRS categories to a vivid jewel-tone circle & icon color.
+  ({Color circleBg, Color iconColor, Color gradStart, Color gradEnd})
+      _categoryCircleColors(String categoryId) =>
+          SkillHerTheme.categoryPalette(categoryId);
 
   /// Returns active services matching category, delivery mode, and search query.
   List<ServiceListing> get _filteredServices {
@@ -279,10 +243,35 @@ class _HomePageState extends State<HomePage> {
       );
   }
 
+  bool get _isClientPortal {
+    if (widget.forcedPortal == SkillHerPortal.client) return true;
+    if (widget.forcedPortal == SkillHerPortal.freelancer) return false;
+    return _appState.activeRole == SkillHerRole.customer ||
+        _appState.currentUser.isClientPortalUser;
+  }
+
+  List<SkillHerRole> get _allowedSwitchRoles {
+    if (widget.availableRoles != null) return widget.availableRoles!;
+    final user = _appState.currentUser;
+    if (user.isAdmin || widget.isAdminPreview) {
+      return SkillHerRole.values;
+    }
+    if (user.gender == UserGender.male) {
+      return const <SkillHerRole>[SkillHerRole.customer, SkillHerRole.learner];
+    }
+    return const <SkillHerRole>[
+      SkillHerRole.provider,
+      SkillHerRole.learner,
+      SkillHerRole.teacher,
+      SkillHerRole.customer,
+    ];
+  }
+
   /// Opens the Dual-Role Switcher sheet (Flowchart Page 3: "Select Role / Active Mode").
   void _openRoleSwitcherSheet() {
     final isUrdu = _appState.isUrdu;
     final activeRole = _appState.activeRole;
+    final roles = _allowedSwitchRoles;
 
     showModalBottomSheet<void>(
       context: context,
@@ -315,14 +304,14 @@ class _HomePageState extends State<HomePage> {
                   Text(
                     isUrdu
                         ? 'خواتین ایک ہی اکاؤنٹ سے سیکھنے، سکھانے اور سروس دینے کے موڈ بدل سکتی ہیں۔'
-                        : 'Women may switch between Learner, Provider, and Teacher without separate accounts (SRS Page 6).',
+                        : 'Switch between your allowed SkillHer dashboards seamlessly (SRS Page 6).',
                     style: const TextStyle(
                       color: _WomenTheme.mutedText,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...widget.availableRoles.map((role) {
+                  ...roles.map((role) {
                     final isSelected = role == activeRole;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -583,25 +572,79 @@ class _HomePageState extends State<HomePage> {
               body: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: <Color>[
                       _WomenTheme.bgTop,
+                      _WomenTheme.bgMid,
                       _WomenTheme.bgBottom,
                     ],
                   ),
                 ),
                 child: SafeArea(
-                  child: switch (_selectedTabIndex) {
-                    0 => _buildHomeDashboard(),
-                    1 => const LearnPage(),
-                    2 => const ServicesMarketplacePage(),
-                    3 => const ChatListPage(),
-                    _ => ProfilePage(
-                        onSwitchRoleTap: _openRoleSwitcherSheet,
-                        onSignOutTap: _handleSignOut,
+                  child: Column(
+                    children: [
+                      if (widget.isAdminPreview)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          color: SkillHerTheme.navy,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.admin_panel_settings_outlined,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _isClientPortal
+                                      ? 'Admin Team Preview: Client Dashboard'
+                                      : 'Admin Team Preview: Freelancer Dashboard',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: const Color(0xFF99F6E4),
+                                  minimumSize: const Size(0, 30),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Back to Admin',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      Expanded(
+                        child: switch (_selectedTabIndex) {
+                          0 => _buildHomeDashboard(),
+                          1 => const LearnPage(),
+                          2 => const ServicesMarketplacePage(),
+                          3 => const ChatListPage(),
+                          _ => ProfilePage(
+                              onSwitchRoleTap: _openRoleSwitcherSheet,
+                              onSignOutTap: _handleSignOut,
+                            ),
+                        },
                       ),
-                  },
+                    ],
+                  ),
                 ),
               ),
               bottomNavigationBar: Container(
@@ -622,7 +665,7 @@ class _HomePageState extends State<HomePage> {
                   child: NavigationBar(
                     selectedIndex: _selectedTabIndex,
                     backgroundColor: _WomenTheme.cardSurface,
-                    indicatorColor: _WomenTheme.softPink,
+                    indicatorColor: _WomenTheme.softPurple,
                     onDestinationSelected: (index) {
                       setState(() => _selectedTabIndex = index);
                     },
@@ -634,7 +677,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         selectedIcon: const Icon(
                           Icons.home_rounded,
-                          color: _WomenTheme.deepPink,
+                          color: _WomenTheme.purple,
                         ),
                         label: SkillHerStrings.tabHome(isUrdu),
                       ),
@@ -645,7 +688,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         selectedIcon: const Icon(
                           Icons.play_circle,
-                          color: _WomenTheme.purple,
+                          color: _WomenTheme.teal,
                         ),
                         label: SkillHerStrings.tabLearn(isUrdu),
                       ),
@@ -667,7 +710,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         selectedIcon: const Icon(
                           Icons.chat_bubble,
-                          color: _WomenTheme.purple,
+                          color: _WomenTheme.teal,
                         ),
                         label: SkillHerStrings.tabChat(isUrdu),
                       ),
@@ -678,7 +721,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         selectedIcon: const Icon(
                           Icons.person,
-                          color: _WomenTheme.deepPurple,
+                          color: _WomenTheme.purple,
                         ),
                         label: SkillHerStrings.tabProfile(isUrdu),
                       ),
@@ -693,11 +736,39 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Builds the full WF-04 Adaptive Home Dashboard layout.
+  /// Builds the full WF-04 Home Dashboard, separating Client vs Freelancer portals.
   Widget _buildHomeDashboard() {
     final isUrdu = _appState.isUrdu;
     final services = _filteredServices;
     final tutorials = _filteredTutorials;
+
+    if (_isClientPortal) {
+      return ClientHomeView(
+        appState: _appState,
+        displayName: _displayName,
+        searchController: _searchController,
+        searchQuery: _searchQuery,
+        selectedCategoryId: _selectedCategoryId,
+        selectedDeliveryMode: _selectedDeliveryMode,
+        filteredServices: services,
+        onLanguageChanged: _setLanguage,
+        onSearchChanged: (value) => setState(() => _searchQuery = value),
+        onResetFilters: _resetFilters,
+        onOpenFilterSheet: _openFilterSheet,
+        onOpenNotifications: _openNotifications,
+        onOpenRoleSwitcher: _openRoleSwitcherSheet,
+        onToggleCategory: _toggleCategory,
+        onOpenServicesTab: () => setState(() => _selectedTabIndex = 2),
+        onOpenLearnTab: () => setState(() => _selectedTabIndex = 1),
+      );
+    }
+
+    final myUserId = _appState.currentUser.userId;
+    final myServicesCount = _appState.servicesForProvider(myUserId).length;
+    final pendingOrders = _appState.receivedRequests
+        .where((r) => r.status == RequestStatus.pending)
+        .toList();
+    final portfolioCount = _appState.portfolioForUser(myUserId).length;
 
     return Center(
       child: ConstrainedBox(
@@ -705,22 +776,170 @@ class _HomePageState extends State<HomePage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            // 1-tap English / Urdu (RTL) language switcher for inclusive HCI.
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: SkillHerLanguageToggle(
-                isUrdu: isUrdu,
-                onChanged: _setLanguage,
-                activeColor: _WomenTheme.purple,
-                borderColor: _WomenTheme.softBorder,
-              ),
+            // Freelancer Portal Badge + 1-tap EN | اردو (RTL) language switcher.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: <Color>[
+                        _WomenTheme.purple,
+                        _WomenTheme.deepPink,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.work_outline_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        isUrdu
+                            ? 'فری لانسرز ڈیش بورڈ'
+                            : 'FREELANCER DASHBOARD',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SkillHerLanguageToggle(
+                  isUrdu: isUrdu,
+                  onChanged: _setLanguage,
+                  activeColor: _WomenTheme.purple,
+                  borderColor: _WomenTheme.softBorder,
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             _buildGreetingHeader(),
             const SizedBox(height: 14),
             _buildSearchBar(),
             const SizedBox(height: 14),
+            // Compact Freelancer Summary KPI Strip
+            Row(
+              children: [
+                Expanded(
+                  child: _FreelancerMetricPill(
+                    icon: Icons.storefront_outlined,
+                    value: '$myServicesCount',
+                    label: isUrdu ? 'خدمات' : 'My Gigs',
+                    color: _WomenTheme.purple,
+                    onTap: () => setState(() => _selectedTabIndex = 2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _FreelancerMetricPill(
+                    icon: Icons.pending_actions_rounded,
+                    value: '${pendingOrders.length}',
+                    label: isUrdu ? 'نئے آرڈرز' : 'New Orders',
+                    color: _WomenTheme.deepPink,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ServiceRequestsPage(),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _FreelancerMetricPill(
+                    icon: Icons.collections_bookmark_outlined,
+                    value: '$portfolioCount',
+                    label: isUrdu ? 'پورٹ فولیو' : 'Portfolio',
+                    color: _WomenTheme.teal,
+                    onTap: () => setState(() => _selectedTabIndex = 4),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _FreelancerMetricPill(
+                    icon: Icons.star_rounded,
+                    value: '${_appState.currentUser.ratingAvg}',
+                    label: isUrdu ? 'ریٹنگ' : 'Rating',
+                    color: SkillHerTheme.amber,
+                    onTap: () => setState(() => _selectedTabIndex = 4),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             _buildAdaptiveRoleBar(),
+            if (pendingOrders.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _WomenTheme.softBorder),
+                  boxShadow: _WomenTheme.cardShadows,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 20,
+                      backgroundColor: SkillHerTheme.roseTint,
+                      child: Icon(
+                        Icons.notifications_active_outlined,
+                        color: SkillHerTheme.rose,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isUrdu
+                                ? 'نیا کلائنٹ آرڈر'
+                                : 'Incoming Client Order',
+                            style: const TextStyle(
+                              color: SkillHerTheme.rose,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            '${pendingOrders.first.serviceTitle} • ${pendingOrders.first.customerName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: SkillHerTheme.navy,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ServiceRequestsPage(),
+                        ),
+                      ),
+                      child: Text(isUrdu ? 'دیکھیں' : 'Review'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 18),
             _buildCategoriesSection(),
             const SizedBox(height: 18),
@@ -762,7 +981,11 @@ class _HomePageState extends State<HomePage> {
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
-              colors: <Color>[_WomenTheme.pink, _WomenTheme.purple],
+              colors: <Color>[
+                _WomenTheme.purple,
+                _WomenTheme.teal,
+                _WomenTheme.deepPink,
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -770,10 +993,10 @@ class _HomePageState extends State<HomePage> {
           ),
           child: const CircleAvatar(
             radius: 23,
-            backgroundColor: _WomenTheme.softPink,
+            backgroundColor: _WomenTheme.softPurple,
             child: Icon(
               Icons.face_retouching_natural_rounded,
-              color: _WomenTheme.deepPurple,
+              color: _WomenTheme.purple,
               size: 24,
             ),
           ),
@@ -817,7 +1040,9 @@ class _HomePageState extends State<HomePage> {
                       decoration: BoxDecoration(
                         color: _WomenTheme.softPink,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: _WomenTheme.softBorder),
+                        border: Border.all(
+                          color: const Color(0xFF99F6E4),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -825,7 +1050,7 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             SkillHerStrings.roleLabel(activeRole, isUrdu),
                             style: const TextStyle(
-                              color: _WomenTheme.deepPink,
+                              color: Color(0xFF0F766E),
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -834,7 +1059,7 @@ class _HomePageState extends State<HomePage> {
                           const Icon(
                             Icons.keyboard_arrow_down_rounded,
                             size: 14,
-                            color: _WomenTheme.deepPink,
+                            color: Color(0xFF0F766E),
                           ),
                         ],
                       ),
@@ -1083,11 +1308,7 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: <Color>[_WomenTheme.deepPurple, _WomenTheme.pink],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: SkillHerTheme.heroBannerGradient,
             borderRadius: BorderRadius.circular(_WomenTheme.cardRadius),
             boxShadow: _WomenTheme.cardShadows,
           ),
@@ -1232,8 +1453,8 @@ class _HomePageState extends State<HomePage> {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: <Color>[
-                            palette.circleBg,
-                            _WomenTheme.softPurple,
+                            palette.gradStart,
+                            palette.gradEnd,
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -1246,14 +1467,21 @@ class _HomePageState extends State<HomePage> {
                           Container(
                             width: 44,
                             height: 44,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
+                            decoration: BoxDecoration(
+                              color: palette.circleBg,
                               shape: BoxShape.circle,
+                              boxShadow: const <BoxShadow>[
+                                BoxShadow(
+                                  color: Color(0x220F172A),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
                             ),
                             child: Icon(
                               service.icon,
                               color: palette.iconColor,
-                              size: 24,
+                              size: 23,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -1262,7 +1490,7 @@ class _HomePageState extends State<HomePage> {
                             style: const TextStyle(
                               color: _WomenTheme.deepPurple,
                               fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -1348,18 +1576,27 @@ class _HomePageState extends State<HomePage> {
                       width: 68,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: isPdf
-                            ? _WomenTheme.softPink
-                            : _WomenTheme.softPurple,
-                        borderRadius: BorderRadius.circular(_WomenTheme.innerRadius),
+                        gradient: isPdf
+                            ? const LinearGradient(
+                                colors: <Color>[
+                                  SkillHerTheme.rose,
+                                  Color(0xFFFB7185),
+                                ],
+                              )
+                            : const LinearGradient(
+                                colors: <Color>[
+                                  SkillHerTheme.indigo,
+                                  SkillHerTheme.teal,
+                                ],
+                              ),
+                        borderRadius:
+                            BorderRadius.circular(_WomenTheme.innerRadius),
                       ),
                       child: Icon(
                         isPdf
                             ? Icons.picture_as_pdf_outlined
                             : Icons.play_arrow_rounded,
-                        color: isPdf
-                            ? _WomenTheme.deepPink
-                            : _WomenTheme.purple,
+                        color: Colors.white,
                         size: 26,
                       ),
                     ),
@@ -1534,6 +1771,64 @@ class _RoleActionCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact KPI pill card used inside the dedicated Freelancer Dashboard.
+class _FreelancerMetricPill extends StatelessWidget {
+  const _FreelancerMetricPill({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+        decoration: BoxDecoration(
+          color: _WomenTheme.cardSurface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _WomenTheme.softBorder),
+          boxShadow: _WomenTheme.cardShadows,
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 17),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: _WomenTheme.mutedText,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );

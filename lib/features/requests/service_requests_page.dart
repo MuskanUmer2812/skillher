@@ -73,7 +73,7 @@ class _ServiceRequestsPageState extends State<ServiceRequestsPage> {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3E8FF),
+              color: SkillHerTheme.indigoTint,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(

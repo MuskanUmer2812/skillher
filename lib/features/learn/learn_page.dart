@@ -81,9 +81,9 @@ class _LearnPageState extends State<LearnPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Color(0xFF5B2D90),
+                      color: SkillHerTheme.navy,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -92,7 +92,7 @@ class _LearnPageState extends State<LearnPage> {
                     FilterChip(
                       selected: _savedOnly,
                       label: const Text('Saved ★'),
-                      selectedColor: const Color(0xFFFCE7F3),
+                      selectedColor: SkillHerTheme.infoSurface,
                       onSelected: (v) => setState(() => _savedOnly = v),
                     ),
                     if (state.currentUser.isTeacher || state.currentUser.isAdmin)
@@ -137,9 +137,9 @@ class _LearnPageState extends State<LearnPage> {
                   return ChoiceChip(
                     selected: active,
                     label: Text(f),
-                    selectedColor: const Color(0xFF7C3AED),
+                    selectedColor: SkillHerTheme.indigo,
                     labelStyle: TextStyle(
-                      color: active ? Colors.white : const Color(0xFF5B2D90),
+                      color: active ? Colors.white : SkillHerTheme.navy,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
@@ -153,7 +153,7 @@ class _LearnPageState extends State<LearnPage> {
               const Text(
                 'Verified Teachers & Mentors',
                 style: TextStyle(
-                  color: Color(0xFF5B2D90),
+                  color: SkillHerTheme.navy,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -174,11 +174,11 @@ class _LearnPageState extends State<LearnPage> {
                       );
                     },
                     leading: CircleAvatar(
-                      backgroundColor: const Color(0xFFFCE7F3),
+                      backgroundColor: SkillHerTheme.indigo,
                       child: Text(
                         teacher.initials,
                         style: const TextStyle(
-                          color: Color(0xFF5B2D90),
+                          color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -188,7 +188,7 @@ class _LearnPageState extends State<LearnPage> {
                         Text(
                           teacher.fullName,
                           style: const TextStyle(
-                            color: Color(0xFF5B2D90),
+                            color: SkillHerTheme.navy,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -233,14 +233,8 @@ class _LearnPageState extends State<LearnPage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFF1D4EA)),
-                      boxShadow: const <BoxShadow>[
-                        BoxShadow(
-                          color: Color(0x168B5CF6),
-                          blurRadius: 14,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
+                      border: Border.all(color: SkillHerTheme.border),
+                      boxShadow: SkillHerTheme.elevatedShadow,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,12 +243,7 @@ class _LearnPageState extends State<LearnPage> {
                           height: 118,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: <Color>[
-                                Color(0xFFFCE7F3),
-                                Color(0xFFF3E8FF),
-                              ],
-                            ),
+                            gradient: SkillHerTheme.heroBannerGradient,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Column(
@@ -262,7 +251,7 @@ class _LearnPageState extends State<LearnPage> {
                             children: [
                               const CircleAvatar(
                                 radius: 22,
-                                backgroundColor: Color(0xFF5B2D90),
+                                backgroundColor: Color(0x33FFFFFF),
                                 child: Icon(
                                   Icons.play_arrow_rounded,
                                   color: Colors.white,
@@ -273,9 +262,9 @@ class _LearnPageState extends State<LearnPage> {
                               Text(
                                 'Featured ${filteredTutorials.first.resourceType} • ${filteredTutorials.first.durationLabel}',
                                 style: const TextStyle(
-                                  color: Color(0xFF5B2D90),
+                                  color: Colors.white,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -285,7 +274,7 @@ class _LearnPageState extends State<LearnPage> {
                         Text(
                           filteredTutorials.first.title,
                           style: const TextStyle(
-                            color: Color(0xFF5B2D90),
+                            color: SkillHerTheme.navy,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -294,7 +283,7 @@ class _LearnPageState extends State<LearnPage> {
                         Text(
                           'By ${filteredTutorials.first.teacherName} • ${filteredTutorials.first.level}',
                           style: const TextStyle(
-                            color: Color(0xFF7A688A),
+                            color: SkillHerTheme.textSecondary,
                             fontSize: 12,
                           ),
                         ),
@@ -313,7 +302,7 @@ class _LearnPageState extends State<LearnPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Color(0xFF5B2D90),
+                        color: SkillHerTheme.navy,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -322,7 +311,7 @@ class _LearnPageState extends State<LearnPage> {
                   Text(
                     '${filteredTutorials.length} found',
                     style: const TextStyle(
-                      color: Color(0xFF7A688A),
+                      color: SkillHerTheme.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -345,7 +334,7 @@ class _LearnPageState extends State<LearnPage> {
                     margin: const EdgeInsets.only(bottom: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: Color(0xFFF1D4EA)),
+                      side: const BorderSide(color: SkillHerTheme.border),
                     ),
                     child: ListTile(
                       onTap: () {
@@ -360,22 +349,19 @@ class _LearnPageState extends State<LearnPage> {
                         );
                       },
                       leading: CircleAvatar(
-                        backgroundColor: isPdf
-                            ? const Color(0xFFFCE7F3)
-                            : const Color(0xFFF3E8FF),
+                        backgroundColor:
+                            isPdf ? SkillHerTheme.rose : SkillHerTheme.indigo,
                         child: Icon(
                           isPdf
                               ? Icons.picture_as_pdf_outlined
                               : Icons.play_arrow_rounded,
-                          color: isPdf
-                              ? const Color(0xFFDB2777)
-                              : const Color(0xFF7C3AED),
+                          color: Colors.white,
                         ),
                       ),
                       title: Text(
                         tut.title,
                         style: const TextStyle(
-                          color: Color(0xFF5B2D90),
+                          color: SkillHerTheme.navy,
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),
@@ -389,7 +375,7 @@ class _LearnPageState extends State<LearnPage> {
                           saved
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
-                          color: saved ? const Color(0xFFEC4899) : null,
+                          color: saved ? SkillHerTheme.rose : null,
                         ),
                         onPressed: () =>
                             state.toggleTutorialBookmark(tut.tutorialId),

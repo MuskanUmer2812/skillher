@@ -110,28 +110,35 @@ class _ServiceDetailPageState extends State<ServiceDetailPage> {
               itemCount: service.galleryLabels.length,
               onPageChanged: (i) => setState(() => _galleryIndex = i),
               itemBuilder: (context, index) {
+                final palette =
+                    SkillHerTheme.categoryPalette(service.categoryId);
                 return Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: <Color>[Color(0xFFFCE7F3), Color(0xFFF3E8FF)],
+                    gradient: LinearGradient(
+                      colors: <Color>[palette.gradStart, palette.gradEnd],
                     ),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFF1D4EA)),
+                    border: Border.all(color: SkillHerTheme.border),
+                    boxShadow: SkillHerTheme.elevatedShadow,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        service.icon,
-                        size: 48,
-                        color: const Color(0xFF7C3AED),
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: palette.circleBg,
+                        child: Icon(
+                          service.icon,
+                          size: 32,
+                          color: palette.iconColor,
+                        ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Text(
                         '${service.galleryLabels[index]} (${index + 1}/${service.galleryLabels.length})',
                         style: const TextStyle(
-                          color: Color(0xFF5B2D90),
-                          fontWeight: FontWeight.w600,
+                          color: SkillHerTheme.navy,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],

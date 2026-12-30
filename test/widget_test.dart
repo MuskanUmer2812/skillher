@@ -160,6 +160,8 @@ void main() {
       ),
     );
 
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -140));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Stitching'));
     await tester.pumpAndSettle();
 

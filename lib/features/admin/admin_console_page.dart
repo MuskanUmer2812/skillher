@@ -5,20 +5,25 @@ import '../../core/state/skillher_app_state.dart';
 import '../../core/theme/skillher_theme.dart';
 import '../../widgets/skillher_logo.dart';
 import '../../widgets/skillher_scope.dart';
+import '../create/create_listing_page.dart';
 import '../home/models/home_models.dart';
 
 /// WF-14 & WF-15 Super Admin Panel Dashboard aligned with SkillHer SRS Page 14
-/// (`UC-10`, `Flowchart 1C`). Adapts between persistent sidebar (web/desktop)
-/// and bottom navigation (mobile).
+/// (`UC-10`, `Flowchart 1C`). Grants Admin Team full control over users,
+/// categories, content, and requests, plus previews of Freelancer & Client portals.
 class AdminConsolePage extends StatefulWidget {
   const AdminConsolePage({
     super.key,
     this.onSignOut,
     this.onOpenMarketplace,
+    this.onOpenFreelancerHome,
+    this.onOpenClientHome,
   });
 
   final VoidCallback? onSignOut;
   final VoidCallback? onOpenMarketplace;
+  final VoidCallback? onOpenFreelancerHome;
+  final VoidCallback? onOpenClientHome;
 
   @override
   State<AdminConsolePage> createState() => _AdminConsolePageState();
@@ -61,6 +66,29 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
       body: result.body,
     );
     _showSnack('Broadcast alert sent to platform notifications.');
+  }
+
+  Future<void> _showAddUserDialog() async {
+    final result = await showDialog<
+        ({
+          String name,
+          String email,
+          String city,
+          UserGender gender,
+          List<SkillHerRole> roles,
+        })>(
+      context: context,
+      builder: (_) => const _AddUserDialog(),
+    );
+    if (!mounted || result == null) return;
+    final err = SkillHerScope.of(context).createUserByAdmin(
+      fullName: result.name,
+      email: result.email,
+      city: result.city,
+      gender: result.gender,
+      roles: result.roles,
+    );
+    _showSnack(err ?? 'Added "${result.name}" to SkillHer platform.');
   }
 
   Future<void> _showEditRolesDialog(SkillHerUser user) async {
@@ -202,13 +230,31 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                 onPressed: _showBroadcastDialog,
                 icon: const Icon(Icons.campaign_outlined),
               ),
-              if (widget.onOpenMarketplace != null)
-                TextButton(
-                  onPressed: widget.onOpenMarketplace,
-                  child: const Text(
-                    'App View',
-                    style: TextStyle(color: Colors.white),
-                  ),
+              if (widget.onOpenFreelancerHome != null ||
+                  widget.onOpenClientHome != null ||
+                  widget.onOpenMarketplace != null)
+                PopupMenuButton<String>(
+                  tooltip: 'Switch Portal View',
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  onSelected: (choice) {
+                    if (choice == 'freelancer') {
+                      (widget.onOpenFreelancerHome ?? widget.onOpenMarketplace)
+                          ?.call();
+                    } else if (choice == 'client') {
+                      (widget.onOpenClientHome ?? widget.onOpenMarketplace)
+                          ?.call();
+                    }
+                  },
+                  itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                    PopupMenuItem(
+                      value: 'freelancer',
+                      child: Text('Freelancer Home'),
+                    ),
+                    PopupMenuItem(
+                      value: 'client',
+                      child: Text('Client Home'),
+                    ),
+                  ],
                 ),
               if (widget.onSignOut != null)
                 IconButton(
@@ -340,17 +386,31 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
             icon: const Icon(Icons.campaign_outlined, size: 18),
             label: const Text('Broadcast Alert'),
           ),
-          if (widget.onOpenMarketplace != null) ...[
+          if (widget.onOpenFreelancerHome != null ||
+              widget.onOpenMarketplace != null) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: widget.onOpenMarketplace,
+              onPressed: widget.onOpenFreelancerHome ?? widget.onOpenMarketplace,
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
                 side: const BorderSide(color: Color(0x4DFFFFFF)),
                 backgroundColor: Colors.transparent,
               ),
-              icon: const Icon(Icons.storefront_outlined, size: 18),
-              label: const Text('App View'),
+              icon: const Icon(Icons.work_outline_rounded, size: 18),
+              label: const Text('Freelancer Home'),
+            ),
+          ],
+          if (widget.onOpenClientHome != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: widget.onOpenClientHome,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Color(0x4DFFFFFF)),
+                backgroundColor: Colors.transparent,
+              ),
+              icon: const Icon(Icons.shopping_bag_outlined, size: 18),
+              label: const Text('Client Home'),
             ),
           ],
           if (widget.onSignOut != null) ...[
@@ -789,6 +849,7 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
   Widget _buildUsersTab(BuildContext context) {
     final state = SkillHerScope.of(context);
     final users = state.allUsers.where((u) {
+      if (_userFilter == 'Team Admin' && !u.isAdmin) return false;
       if (_userFilter == 'Women' && u.gender != UserGender.female) return false;
       if (_userFilter == 'Male' && u.gender != UserGender.male) return false;
       if (_userFilter == 'Verified' && !u.isVerified) return false;
@@ -802,7 +863,14 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
       return true;
     }).toList();
 
-    const filters = <String>['All', 'Women', 'Male', 'Verified', 'Suspended'];
+    const filters = <String>[
+      'All',
+      'Team Admin',
+      'Women',
+      'Male',
+      'Verified',
+      'Suspended',
+    ];
 
     return Center(
       child: ConstrainedBox(
@@ -810,13 +878,25 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              'Users (${state.allUsers.length})',
-              style: const TextStyle(
-                color: SkillHerTheme.navy,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Users (${state.allUsers.length})',
+                    style: const TextStyle(
+                      color: SkillHerTheme.navy,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _showAddUserDialog,
+                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  label: const Text('+ Add Team / User'),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             TextField(
@@ -958,6 +1038,21 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                             ),
                             onPressed: () => _showEditRolesDialog(user),
                           ),
+                          if (user.userId != state.currentUser.userId)
+                            ActionChip(
+                              label: const Text(
+                                'Remove',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: SkillHerTheme.rose,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              onPressed: () {
+                                state.deleteUser(user.userId);
+                                _showSnack('Removed ${user.fullName}.');
+                              },
+                            ),
                         ],
                       ),
                     ],
@@ -1068,13 +1163,33 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
-              'Platform Content & Requests Oversight',
-              style: TextStyle(
-                color: SkillHerTheme.navy,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Platform Content & Requests Oversight',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: SkillHerTheme.navy,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CreateListingPage(
+                        initialIsService: _contentSubTab != 1,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_circle_outline),
+                  label: const Text('+ Add Listing'),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -1173,6 +1288,17 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                             );
                           },
                         ),
+                        IconButton(
+                          tooltip: 'Delete Service',
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: SkillHerTheme.rose,
+                          ),
+                          onPressed: () {
+                            state.deleteService(s.serviceId);
+                            _showSnack('Deleted service "${s.title}".');
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -1190,38 +1316,47 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
                     subtitle: Text(
                       '${t.teacherName} • ${t.resourceType} • ${t.status.label}',
                     ),
-                    trailing: t.status == ListingStatus.active
-                        ? const Icon(Icons.check_circle, color: Colors.green)
-                        : Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                tooltip: 'Approve',
-                                icon: const Icon(
-                                  Icons.check_circle_outline,
-                                  color: Colors.green,
-                                ),
-                                onPressed: () {
-                                  state.moderateTutorial(t.tutorialId, true);
-                                  _showSnack('Approved tutorial "${t.title}".');
-                                },
-                              ),
-                              if (t.status == ListingStatus.pendingReview)
-                                IconButton(
-                                  tooltip: 'Reject',
-                                  icon: const Icon(
-                                    Icons.cancel_outlined,
-                                    color: SkillHerTheme.rose,
-                                  ),
-                                  onPressed: () {
-                                    state.moderateTutorial(t.tutorialId, false);
-                                    _showSnack(
-                                      'Rejected tutorial "${t.title}".',
-                                    );
-                                  },
-                                ),
-                            ],
+                    trailing: Wrap(
+                      spacing: 2,
+                      children: [
+                        if (t.status != ListingStatus.active) ...[
+                          IconButton(
+                            tooltip: 'Approve',
+                            icon: const Icon(
+                              Icons.check_circle_outline,
+                              color: Colors.green,
+                            ),
+                            onPressed: () {
+                              state.moderateTutorial(t.tutorialId, true);
+                              _showSnack('Approved tutorial "${t.title}".');
+                            },
                           ),
+                          if (t.status == ListingStatus.pendingReview)
+                            IconButton(
+                              tooltip: 'Reject',
+                              icon: const Icon(
+                                Icons.cancel_outlined,
+                                color: SkillHerTheme.rose,
+                              ),
+                              onPressed: () {
+                                state.moderateTutorial(t.tutorialId, false);
+                                _showSnack('Rejected tutorial "${t.title}".');
+                              },
+                            ),
+                        ],
+                        IconButton(
+                          tooltip: 'Delete Tutorial',
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: SkillHerTheme.rose,
+                          ),
+                          onPressed: () {
+                            state.deleteTutorial(t.tutorialId);
+                            _showSnack('Deleted tutorial "${t.title}".');
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               )
@@ -1229,21 +1364,94 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
               ...state.allRequests.map(
                 (r) => Card(
                   margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text(
-                      r.serviceTitle,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      '${r.customerName} → ${r.providerName} • ${r.preferredDate}'
-                      '${r.rating != null ? ' • ${r.rating}★' : ''}'
-                      '${r.paymentNote != null ? ' • ${r.paymentNote}' : ''}',
-                    ),
-                    trailing: Chip(
-                      label: Text(
-                        r.status.label,
-                        style: const TextStyle(fontSize: 10),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                r.serviceTitle,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: SkillHerTheme.navy,
+                                ),
+                              ),
+                            ),
+                            Chip(
+                              label: Text(
+                                r.status.label,
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '${r.customerName} → ${r.providerName} • ${r.preferredDate}'
+                          '${r.rating != null ? ' • ${r.rating}★' : ''}'
+                          '${r.paymentNote != null ? ' • ${r.paymentNote}' : ''}',
+                          style: const TextStyle(
+                            color: SkillHerTheme.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                        if (r.status == RequestStatus.pending ||
+                            r.status == RequestStatus.accepted ||
+                            r.status == RequestStatus.inProgress) ...[
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              if (r.status == RequestStatus.pending)
+                                ActionChip(
+                                  label: const Text(
+                                    'Accept',
+                                    style: TextStyle(fontSize: 11),
+                                  ),
+                                  onPressed: () {
+                                    state.overrideRequestStatusByAdmin(
+                                      r.requestId,
+                                      RequestStatus.accepted,
+                                    );
+                                    _showSnack('Request accepted by Admin.');
+                                  },
+                                ),
+                              if (r.status != RequestStatus.pending)
+                                ActionChip(
+                                  label: const Text(
+                                    'Complete',
+                                    style: TextStyle(fontSize: 11),
+                                  ),
+                                  onPressed: () {
+                                    state.overrideRequestStatusByAdmin(
+                                      r.requestId,
+                                      RequestStatus.completed,
+                                    );
+                                    _showSnack('Request marked DONE.');
+                                  },
+                                ),
+                              ActionChip(
+                                label: const Text(
+                                  'Cancel',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: SkillHerTheme.rose,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  state.overrideRequestStatusByAdmin(
+                                    r.requestId,
+                                    RequestStatus.cancelled,
+                                  );
+                                  _showSnack('Request cancelled by Admin.');
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
@@ -1577,6 +1785,142 @@ class _BroadcastDialogState extends State<_BroadcastDialog> {
           },
           style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
           child: const Text('Send Alert'),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddUserDialog extends StatefulWidget {
+  const _AddUserDialog();
+
+  @override
+  State<_AddUserDialog> createState() => _AddUserDialogState();
+}
+
+class _AddUserDialogState extends State<_AddUserDialog> {
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _emailCtrl = TextEditingController();
+  final TextEditingController _cityCtrl = TextEditingController(text: 'Bannu');
+  UserGender _gender = UserGender.female;
+  String _preset = 'Team Admin';
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _cityCtrl.dispose();
+    super.dispose();
+  }
+
+  List<SkillHerRole> _rolesForPreset() {
+    switch (_preset) {
+      case 'Team Admin':
+        return const <SkillHerRole>[SkillHerRole.admin];
+      case 'Freelancer':
+        return _gender == UserGender.female
+            ? const <SkillHerRole>[SkillHerRole.provider, SkillHerRole.learner]
+            : const <SkillHerRole>[SkillHerRole.customer];
+      case 'Teacher':
+        return _gender == UserGender.female
+            ? const <SkillHerRole>[SkillHerRole.teacher, SkillHerRole.learner]
+            : const <SkillHerRole>[SkillHerRole.learner];
+      default:
+        return const <SkillHerRole>[SkillHerRole.customer];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Team Admin / Member'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(labelText: 'Full Name'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email Address',
+                hintText: 'wajiha.admin@skillher.pk',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _cityCtrl,
+              decoration: const InputDecoration(labelText: 'City'),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Gender',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: UserGender.values.map((g) {
+                return ChoiceChip(
+                  label: Text(g.label),
+                  selected: _gender == g,
+                  onSelected: (_) => setState(() {
+                    _gender = g;
+                    if (g == UserGender.male &&
+                        (_preset == 'Freelancer' || _preset == 'Teacher')) {
+                      _preset = 'Client';
+                    }
+                  }),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Account Portal Type',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: <String>['Team Admin', 'Freelancer', 'Teacher', 'Client']
+                  .map((p) {
+                final disabledForMale = _gender == UserGender.male &&
+                    (p == 'Freelancer' || p == 'Teacher');
+                return ChoiceChip(
+                  label: Text(p),
+                  selected: _preset == p,
+                  onSelected: disabledForMale
+                      ? null
+                      : (_) => setState(() => _preset = p),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            Navigator.of(context).pop((
+              name: _nameCtrl.text,
+              email: _emailCtrl.text,
+              city: _cityCtrl.text,
+              gender: _gender,
+              roles: _rolesForPreset(),
+            ));
+          },
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+          child: const Text('Create User'),
         ),
       ],
     );

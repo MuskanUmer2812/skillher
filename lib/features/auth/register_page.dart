@@ -125,7 +125,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: SkillHerTheme.surface,
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           onPressed: () {
@@ -142,18 +142,28 @@ class _RegisterPageState extends State<RegisterPage> {
           style: TextStyle(
             color: SkillHerTheme.navy,
             fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
+      body: Container(
+        decoration: const BoxDecoration(gradient: SkillHerTheme.screenGradient),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: SkillHerTheme.border, width: 1.2),
+                    boxShadow: SkillHerTheme.elevatedShadow,
+                  ),
+                  child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,6 +341,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                   ],
                 ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -378,10 +390,20 @@ class _GenderPill extends StatelessWidget {
       child: Container(
         height: 46,
         decoration: BoxDecoration(
-          color: selected ? SkillHerTheme.navy : SkillHerTheme.cardSurface,
-          borderRadius: BorderRadius.circular(12),
+          gradient: selected
+              ? (label == 'Male'
+                  ? const LinearGradient(
+                      colors: <Color>[SkillHerTheme.teal, SkillHerTheme.indigo],
+                    )
+                  : const LinearGradient(
+                      colors: <Color>[SkillHerTheme.indigo, SkillHerTheme.rose],
+                    ))
+              : null,
+          color: selected ? null : SkillHerTheme.cardSurface,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? SkillHerTheme.navy : SkillHerTheme.border,
+            color: selected ? Colors.transparent : SkillHerTheme.border,
+            width: 1.2,
           ),
         ),
         child: Row(

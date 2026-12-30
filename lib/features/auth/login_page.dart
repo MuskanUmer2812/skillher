@@ -109,6 +109,13 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  void _quickLogin(String email, String password) {
+    if (_isLoading) return;
+    _emailController.text = email;
+    _passwordController.text = password;
+    _handleSignIn();
+  }
+
   void _handleGoogleSignIn() {
     if (_isLoading) return;
     _showFeedback(
@@ -157,180 +164,276 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SkillHerTheme.spacingLg,
-              vertical: SkillHerTheme.spacingMd,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildTopBar(context),
-                    if (_showVoiceGuide) ...[
-                      const SizedBox(height: 12),
-                      SkillHerVoiceGuideCard(
-                        message: SkillHerStrings.loginVoiceHelp,
-                        onClose: () => setState(() => _showVoiceGuide = false),
-                        accentColor: SkillHerTheme.teal,
-                        backgroundColor: SkillHerTheme.infoSurface,
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    _buildHeader(),
-                    const SizedBox(height: 20),
-                    const _FieldLabel('EMAIL ADDRESS'),
-                    const SizedBox(height: SkillHerTheme.spacingSm),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      validator: _validateEmail,
-                      decoration: const InputDecoration(
-                        hintText: 'ayesha.khan@email.com',
-                        prefixIcon: Icon(
-                          Icons.email_outlined,
-                          color: SkillHerTheme.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: SkillHerTheme.spacingMd),
-                    const _FieldLabel('PASSWORD'),
-                    const SizedBox(height: SkillHerTheme.spacingSm),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      validator: _validatePassword,
-                      onFieldSubmitted: (_) => _handleSignIn(),
-                      decoration: InputDecoration(
-                        hintText: 'Enter your password',
-                        prefixIcon: const Icon(
-                          Icons.lock_outline,
-                          color: SkillHerTheme.textSecondary,
-                        ),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                          tooltip: _obscurePassword
-                              ? 'Show password'
-                              : 'Hide password',
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: SkillHerTheme.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed:
-                            _isLoading ? null : _showForgotPasswordDialog,
-                        style: TextButton.styleFrom(
-                          foregroundColor: SkillHerTheme.teal,
-                          minimumSize: const Size(48, 44),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: SkillHerTheme.spacingSm,
-                            vertical: 4,
-                          ),
-                        ),
-                        child: const Text(
-                          'Forgot Password?',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    FilledButton.icon(
-                      onPressed: _isLoading ? null : _handleSignIn,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 52),
-                      ),
-                      icon: _isLoading
-                          ? const SizedBox.shrink()
-                          : const Icon(Icons.login_rounded, size: 19),
-                      label: _isLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text('Sign In'),
-                    ),
-                    const SizedBox(height: SkillHerTheme.spacingMd),
-                    const _OrDivider(),
-                    const SizedBox(height: SkillHerTheme.spacingMd),
-                    OutlinedButton.icon(
-                      onPressed: _isLoading ? null : _handleGoogleSignIn,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
-                      icon: Container(
-                        width: 22,
-                        height: 22,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: SkillHerTheme.infoSurface,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'G',
-                          style: TextStyle(
-                            color: SkillHerTheme.navy,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      label: const Text('Continue with Google (Opt.)'),
-                    ),
-                    const SizedBox(height: SkillHerTheme.spacingMd),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+      body: Container(
+        decoration: const BoxDecoration(gradient: SkillHerTheme.screenGradient),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SkillHerTheme.spacingMd,
+                vertical: SkillHerTheme.spacingMd,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 22),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: SkillHerTheme.border, width: 1.2),
+                    boxShadow: SkillHerTheme.elevatedShadow,
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'New here? ',
-                          style: TextStyle(
-                            color: SkillHerTheme.textSecondary,
-                            fontSize: 14,
+                        _buildTopBar(context),
+                        if (_showVoiceGuide) ...[
+                          const SizedBox(height: 12),
+                          SkillHerVoiceGuideCard(
+                            message: SkillHerStrings.loginVoiceHelp,
+                            onClose: () =>
+                                setState(() => _showVoiceGuide = false),
+                            accentColor: SkillHerTheme.teal,
+                            backgroundColor: SkillHerTheme.infoSurface,
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _buildHeader(),
+                        const SizedBox(height: 20),
+                        const _FieldLabel('EMAIL ADDRESS'),
+                        const SizedBox(height: SkillHerTheme.spacingSm),
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          validator: _validateEmail,
+                          decoration: const InputDecoration(
+                            hintText: 'ayesha.khan@email.com',
+                            prefixIcon: Icon(
+                              Icons.email_outlined,
+                              color: SkillHerTheme.indigo,
+                            ),
                           ),
                         ),
-                        TextButton(
-                          onPressed: _isLoading ? null : _handleCreateAccount,
-                          style: TextButton.styleFrom(
-                            foregroundColor: SkillHerTheme.rose,
-                            minimumSize: const Size(48, 44),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
+                        const SizedBox(height: SkillHerTheme.spacingMd),
+                        const _FieldLabel('PASSWORD'),
+                        const SizedBox(height: SkillHerTheme.spacingSm),
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          validator: _validatePassword,
+                          onFieldSubmitted: (_) => _handleSignIn(),
+                          decoration: InputDecoration(
+                            hintText: 'Enter your password',
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              color: SkillHerTheme.indigo,
                             ),
-                            tapTargetSize: MaterialTapTargetSize.padded,
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                              tooltip: _obscurePassword
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: SkillHerTheme.textSecondary,
+                              ),
+                            ),
                           ),
-                          child: const Text(
-                            'Create Account',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed:
+                                _isLoading ? null : _showForgotPasswordDialog,
+                            style: TextButton.styleFrom(
+                              foregroundColor: SkillHerTheme.teal,
+                              minimumSize: const Size(48, 44),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: SkillHerTheme.spacingSm,
+                                vertical: 4,
+                              ),
                             ),
+                            child: const Text(
+                              'Forgot Password?',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        FilledButton.icon(
+                          onPressed: _isLoading ? null : _handleSignIn,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: SkillHerTheme.indigo,
+                            minimumSize: const Size(double.infinity, 52),
+                          ),
+                          icon: _isLoading
+                              ? const SizedBox.shrink()
+                              : const Icon(Icons.login_rounded, size: 19),
+                          label: _isLoading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Sign In'),
+                        ),
+                        const SizedBox(height: SkillHerTheme.spacingMd),
+                        const _OrDivider(),
+                        const SizedBox(height: SkillHerTheme.spacingMd),
+                        OutlinedButton.icon(
+                          onPressed: _isLoading ? null : _handleGoogleSignIn,
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 50),
+                          ),
+                          icon: Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: SkillHerTheme.indigoTint,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'G',
+                              style: TextStyle(
+                                color: SkillHerTheme.indigo,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          label: const Text('Continue with Google (Opt.)'),
+                        ),
+                        const SizedBox(height: SkillHerTheme.spacingMd),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Text(
+                              'New here? ',
+                              style: TextStyle(
+                                color: SkillHerTheme.textSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed:
+                                  _isLoading ? null : _handleCreateAccount,
+                              style: TextButton.styleFrom(
+                                foregroundColor: SkillHerTheme.rose,
+                                minimumSize: const Size(48, 44),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
+                                tapTargetSize: MaterialTapTargetSize.padded,
+                              ),
+                              child: const Text(
+                                'Create Account',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: SkillHerTheme.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: SkillHerTheme.border),
+                          ),
+                          child: Column(
+                            children: [
+                              const Text(
+                                'QUICK PORTAL SWITCH (TEAM & DEMO)',
+                                style: TextStyle(
+                                  color: SkillHerTheme.textSecondary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  ActionChip(
+                                    avatar: const Icon(
+                                      Icons.work_outline_rounded,
+                                      size: 15,
+                                      color: SkillHerTheme.indigo,
+                                    ),
+                                    label: const Text(
+                                      'Freelancer',
+                                      style: TextStyle(fontSize: 11),
+                                    ),
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () => _quickLogin(
+                                              'ayesha@skillher.pk',
+                                              'secret123',
+                                            ),
+                                  ),
+                                  ActionChip(
+                                    avatar: const Icon(
+                                      Icons.shopping_bag_outlined,
+                                      size: 15,
+                                      color: SkillHerTheme.teal,
+                                    ),
+                                    label: const Text(
+                                      'Client',
+                                      style: TextStyle(fontSize: 11),
+                                    ),
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () => _quickLogin(
+                                              'usman@skillher.pk',
+                                              'secret123',
+                                            ),
+                                  ),
+                                  ActionChip(
+                                    avatar: const Icon(
+                                      Icons.admin_panel_settings_outlined,
+                                      size: 15,
+                                      color: SkillHerTheme.rose,
+                                    ),
+                                    label: const Text(
+                                      'Team Admin',
+                                      style: TextStyle(fontSize: 11),
+                                    ),
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () => _quickLogin(
+                                              'admin@skillher.pk',
+                                              'admin1234',
+                                            ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -363,13 +466,17 @@ class _LoginPageState extends State<LoginPage> {
           accentColor: SkillHerTheme.teal,
           surfaceColor: SkillHerTheme.infoSurface,
         ),
-        const SizedBox(width: 10),
-        const Text(
-          'Step 1 of 1',
-          style: TextStyle(
-            color: SkillHerTheme.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+        const SizedBox(width: 6),
+        const Flexible(
+          child: Text(
+            'Step 1 of 1',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: SkillHerTheme.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],

@@ -86,9 +86,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Color(0xFF5B2D90),
+                      color: SkillHerTheme.navy,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -97,7 +97,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: widget.onSwitchRoleTap,
                   icon: const Icon(
                     Icons.settings_outlined,
-                    color: Color(0xFF5B2D90),
+                    color: SkillHerTheme.indigo,
                   ),
                 ),
               ],
@@ -110,16 +110,20 @@ class _ProfilePageState extends State<ProfilePage> {
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: <Color>[Color(0xFFEC4899), Color(0xFF7C3AED)],
+                      colors: <Color>[
+                        SkillHerTheme.indigo,
+                        SkillHerTheme.teal,
+                        SkillHerTheme.rose,
+                      ],
                     ),
                   ),
                   child: CircleAvatar(
                     radius: 32,
-                    backgroundColor: const Color(0xFFFCE7F3),
+                    backgroundColor: SkillHerTheme.indigoTint,
                     child: Text(
                       user.initials,
                       style: const TextStyle(
-                        color: Color(0xFF5B2D90),
+                        color: SkillHerTheme.navy,
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
                       ),
@@ -134,15 +138,15 @@ class _ProfilePageState extends State<ProfilePage> {
                       Text(
                         user.fullName,
                         style: const TextStyle(
-                          color: Color(0xFF5B2D90),
+                          color: SkillHerTheme.navy,
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
                         '${user.city} • ${user.gender.label}',
                         style: const TextStyle(
-                          color: Color(0xFF7A688A),
+                          color: SkillHerTheme.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -158,16 +162,16 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: r == SkillHerRole.provider
-                                      ? const Color(0xFFFCE7F3)
-                                      : const Color(0xFFF3E8FF),
+                                      ? SkillHerTheme.roseTint
+                                      : SkillHerTheme.infoSurface,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   r.label,
                                   style: TextStyle(
                                     color: r == SkillHerRole.provider
-                                        ? const Color(0xFFDB2777)
-                                        : const Color(0xFF7C3AED),
+                                        ? SkillHerTheme.rose
+                                        : const Color(0xFF0F766E),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -246,20 +250,21 @@ class _ProfilePageState extends State<ProfilePage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFF1D4EA)),
+                  border: Border.all(color: SkillHerTheme.border),
+                  boxShadow: SkillHerTheme.elevatedShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       user.bio,
-                      style: const TextStyle(color: Color(0xFF5B2D90)),
+                      style: const TextStyle(color: SkillHerTheme.navy),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Email: ${user.email}',
                       style: const TextStyle(
-                        color: Color(0xFF7A688A),
+                        color: SkillHerTheme.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -281,14 +286,15 @@ class _ProfilePageState extends State<ProfilePage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFF1D4EA)),
+                        border: Border.all(color: SkillHerTheme.border),
+                        boxShadow: SkillHerTheme.elevatedShadow,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(
                             Icons.photo_library_outlined,
-                            color: Color(0xFF7C3AED),
+                            color: SkillHerTheme.indigo,
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -296,7 +302,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFF5B2D90),
+                              color: SkillHerTheme.navy,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -304,7 +310,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           Text(
                             item.tagLabel,
                             style: const TextStyle(
-                              color: Color(0xFF7A688A),
+                              color: SkillHerTheme.textSecondary,
                               fontSize: 11,
                             ),
                           ),
@@ -317,15 +323,18 @@ class _ProfilePageState extends State<ProfilePage> {
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFCE7F3),
+                        color: SkillHerTheme.infoSurface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFEC4899)),
+                        border: Border.all(
+                          color: SkillHerTheme.teal,
+                          width: 1.4,
+                        ),
                       ),
                       child: const Center(
                         child: Text(
                           '+ Add Work',
                           style: TextStyle(
-                            color: Color(0xFFDB2777),
+                            color: Color(0xFF0F766E),
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -412,7 +421,7 @@ class _ProfileStat extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xFF5B2D90),
+            color: SkillHerTheme.navy,
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -420,7 +429,7 @@ class _ProfileStat extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: Color(0xFF7A688A),
+            color: SkillHerTheme.textSecondary,
             fontSize: 12,
           ),
         ),
@@ -451,15 +460,15 @@ class _SectionTab extends StatelessWidget {
               label,
               style: TextStyle(
                 color: selected
-                    ? const Color(0xFF5B2D90)
-                    : const Color(0xFF7A688A),
+                    ? SkillHerTheme.indigo
+                    : SkillHerTheme.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
             Container(
               height: 3,
-              color: selected ? const Color(0xFFEC4899) : Colors.transparent,
+              color: selected ? SkillHerTheme.indigo : Colors.transparent,
             ),
           ],
         ),

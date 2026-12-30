@@ -6,6 +6,7 @@ import 'features/admin/admin_console_page.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/register_page.dart';
 import 'features/home/home_page.dart';
+import 'features/home/models/home_models.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'widgets/skillher_scope.dart';
 
@@ -61,7 +62,36 @@ class _SkillHerAppState extends State<SkillHerApp> {
             onOpenMarketplace: () {
               Navigator.of(adminContext).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => HomePage(userEmail: email),
+                  builder: (_) => const HomePage(
+                    userEmail: 'ayesha@skillher.pk',
+                    initialRole: SkillHerRole.provider,
+                    forcedPortal: SkillHerPortal.freelancer,
+                    isAdminPreview: true,
+                  ),
+                ),
+              );
+            },
+            onOpenFreelancerHome: () {
+              Navigator.of(adminContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HomePage(
+                    userEmail: 'ayesha@skillher.pk',
+                    initialRole: SkillHerRole.provider,
+                    forcedPortal: SkillHerPortal.freelancer,
+                    isAdminPreview: true,
+                  ),
+                ),
+              );
+            },
+            onOpenClientHome: () {
+              Navigator.of(adminContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HomePage(
+                    userEmail: 'usman@skillher.pk',
+                    initialRole: SkillHerRole.customer,
+                    forcedPortal: SkillHerPortal.client,
+                    isAdminPreview: true,
+                  ),
                 ),
               );
             },
@@ -81,7 +111,10 @@ class _SkillHerAppState extends State<SkillHerApp> {
 
     Navigator.of(navContext).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => HomePage(userEmail: email),
+        builder: (_) => HomePage(
+          userEmail: email,
+          initialRole: _appState.activeRole,
+        ),
       ),
     );
   }

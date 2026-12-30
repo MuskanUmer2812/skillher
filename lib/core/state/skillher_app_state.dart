@@ -89,6 +89,10 @@ class SkillHerAppState extends ChangeNotifier {
       .where((u) => u.isActive && u.roles.contains(SkillHerRole.teacher))
       .toList();
 
+  List<SkillHerUser> get verifiedProviders => _users
+      .where((u) => u.isActive && u.isVerified && u.isWomanProvider)
+      .toList();
+
   List<PortfolioItem> portfolioForUser(String userId) =>
       _portfolioItems.where((item) => item.userId == userId).toList();
 
@@ -711,6 +715,103 @@ class SkillHerAppState extends ChangeNotifier {
     if (idx == -1) return;
     final item = _services[idx];
     _services[idx] = item.copyWith(isActive: !item.isActive);
+    notifyListeners();
+  }
+
+  /// Creates a new Team Admin, Freelancer, or Client account directly from Admin Console.
+  String? createUserByAdmin({
+    required String fullName,
+    required String email,
+    required UserGender gender,
+    required List<SkillHerRole> roles,
+    String city = 'Bannu',
+  }) {
+    final normalizedEmail = email.trim().toLowerCase();
+    final trimmedName = fullName.trim();
+    if (trimmedName.length < 2) return 'Enter a valid full name.';
+    if (normalizedEmail.isEmpty || !normalizedEmail.contains('@')) {
+      return 'Enter a valid email address.';
+    }
+    if (_users.any((u) => u.email.toLowerCase() == normalizedEmail)) {
+      return 'An account with this email already exists.';
+    }
+
+    final sanitizedRoles = gender == UserGender.male
+        ? roles
+            .where(
+              (r) =>
+                  r == SkillHerRole.customer ||
+                  r == SkillHerRole.learner ||
+                  r == SkillHerRole.admin,
+            )
+            .toList()
+        : roles.toList();
+
+    if (sanitizedRoles.isEmpty) {
+      sanitizedRoles.add(
+        gender == UserGender.male
+            ? SkillHerRole.customer
+            : SkillHerRole.learner,
+      );
+    }
+
+    final created = SkillHerUser(
+      userId: 'u_adm_${++_idCounter}',
+      fullName: trimmedName,
+      email: normalizedEmail,
+      gender: gender,
+      roles: sanitizedRoles,
+      skills: sanitizedRoles.contains(SkillHerRole.admin)
+          ? const <String>[]
+          : const <String>['stitching'],
+      bio: sanitizedRoles.contains(SkillHerRole.admin)
+          ? 'SkillHer Team Admin with full platform governance.'
+          : 'Managed SkillHer member.',
+      city: city.trim().isEmpty ? 'Bannu' : city.trim(),
+      isVerified: true,
+      isActive: true,
+      ratingAvg: 5.0,
+      ratingCount: 0,
+    );
+    _users.insert(0, created);
+    notifyListeners();
+    return null;
+  }
+
+  /// Removes a non-current user account from Super Admin User Management.
+  void deleteUser(String userId) {
+    if (userId == currentUser.userId) return;
+    _users.removeWhere((u) => u.userId == userId);
+    notifyListeners();
+  }
+
+  /// Removes a service listing completely from Super Admin Content oversight.
+  void deleteService(String serviceId) {
+    _services.removeWhere((s) => s.serviceId == serviceId);
+    notifyListeners();
+  }
+
+  /// Removes a tutorial completely from Super Admin Content oversight.
+  void deleteTutorial(String tutorialId) {
+    _tutorials.removeWhere((t) => t.tutorialId == tutorialId);
+    notifyListeners();
+  }
+
+  /// Allows Super Admin Team to accept, complete, cancel, or reject any booking.
+  void overrideRequestStatusByAdmin(String requestId, RequestStatus status) {
+    final index = _requests.indexWhere((r) => r.requestId == requestId);
+    if (index == -1) return;
+    final current = _requests[index];
+    if (!current.status.canTransitionTo(status)) return;
+    _requests[index] = current.copyWith(status: status);
+    _addNotification(
+      recipientId: current.customerId,
+      type: 'admin',
+      title: 'Request Updated by Admin',
+      body: '${current.serviceTitle} updated to ${status.label}.',
+      refType: 'service_request',
+      refId: current.requestId,
+    );
     notifyListeners();
   }
 

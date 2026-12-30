@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/skillher_theme.dart';
 
-/// Compact SkillHer emblem matching the dark navy badge with teal emblem
-/// and rose accent dot in WF-01 and WF-02.
+/// Vibrant SkillHer emblem featuring an Indigo-to-Teal gradient badge,
+/// glowing Mint-Teal emblem, and Coral-Rose spark dot.
 class SkillHerLogo extends StatelessWidget {
   const SkillHerLogo({
     super.key,
@@ -14,15 +14,22 @@ class SkillHerLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeDiameter = size * 0.56;
-    final dotSize = size * 0.18;
+    final badgeDiameter = size * 0.58;
+    final dotSize = size * 0.2;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: SkillHerTheme.navy,
-        borderRadius: BorderRadius.circular(size * 0.25),
+        gradient: SkillHerTheme.heroBannerGradient,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x384F46E5),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Center(
         child: Stack(
@@ -32,13 +39,17 @@ class SkillHerLogo extends StatelessWidget {
               width: badgeDiameter,
               height: badgeDiameter,
               decoration: const BoxDecoration(
-                color: SkillHerTheme.teal,
+                gradient: LinearGradient(
+                  colors: <Color>[Color(0xFF14B8A6), Color(0xFF0D9488)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.star_rounded,
                 color: Colors.white,
-                size: badgeDiameter * 0.68,
+                size: badgeDiameter * 0.7,
               ),
             ),
             Positioned(
@@ -51,7 +62,7 @@ class SkillHerLogo extends StatelessWidget {
                   color: SkillHerTheme.rose,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: SkillHerTheme.navy,
+                    color: Colors.white,
                     width: 1.5,
                   ),
                 ),

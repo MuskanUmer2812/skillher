@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skillher/core/models/skillher_models.dart';
 import 'package:skillher/core/state/skillher_app_state.dart';
 import 'package:skillher/core/theme/skillher_theme.dart';
 import 'package:skillher/features/admin/admin_console_page.dart';
@@ -291,5 +292,100 @@ void main() {
       isEmpty,
     );
     expect(SkillHerHomeData.isCategoryAllowed('cooking'), isFalse);
+  });
+
+  testWidgets('Separate Freelancer and Client dashboards route independently',
+      (tester) async {
+    // 1. Login as Client (Usman) via quick chip -> opens CLIENT DASHBOARD.
+    await tester.pumpWidget(const SkillHerApp(showOnboarding: false));
+
+    final clientChip = find.text('Client');
+    await tester.scrollUntilVisible(
+      clientChip,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(clientChip);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CLIENT DASHBOARD'), findsOneWidget);
+    expect(find.text('Hire Verified SkillHer Professionals'), findsOneWidget);
+    expect(find.text('FREELANCER DASHBOARD'), findsNothing);
+
+    // 2. Login as Freelancer (Ayesha) via quick chip -> opens FREELANCER DASHBOARD.
+    await tester.pumpWidget(
+      const SkillHerApp(key: ValueKey('freelancer_app'), showOnboarding: false),
+    );
+    final freelancerChip = find.text('Freelancer');
+    await tester.scrollUntilVisible(
+      freelancerChip,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(freelancerChip);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('FREELANCER DASHBOARD'), findsOneWidget);
+    expect(find.text('My Gigs'), findsOneWidget);
+    expect(find.text('CLIENT DASHBOARD'), findsNothing);
+  });
+
+  testWidgets('Admin Team can add Team Admin, delete content & control requests',
+      (tester) async {
+    final state = SkillHerAppState();
+    state.signInWithEmail('admin@skillher.pk');
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: const AdminConsolePage(),
+        ),
+      ),
+    );
+
+    // Add a Team Admin from Users tab.
+    await tester.tap(find.text('Users'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Add Team / User'));
+    await tester.pumpAndSettle();
+    final dialogFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(dialogFields.at(0), 'Wajiha Team Admin');
+    await tester.enterText(dialogFields.at(1), 'wajiha.team@skillher.pk');
+    await tester.tap(find.text('Create User'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Wajiha Team Admin'), findsOneWidget);
+    expect(
+      state.allUsers.any(
+        (u) => u.email == 'wajiha.team@skillher.pk' && u.isAdmin,
+      ),
+      isTrue,
+    );
+
+    // Control Requests & Delete Service from Content tab.
+    await tester.tap(find.text('Content'));
+    await tester.pumpAndSettle();
+    final initialServiceCount = state.allServices.length;
+    await tester.tap(find.byTooltip('Delete Service').first);
+    await tester.pumpAndSettle();
+    expect(state.allServices.length, initialServiceCount - 1);
+
+    await tester.tap(find.textContaining('Requests ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel').first);
+    await tester.pumpAndSettle();
+    expect(
+      state.allRequests.any((r) => r.status == RequestStatus.cancelled),
+      isTrue,
+    );
   });
 }

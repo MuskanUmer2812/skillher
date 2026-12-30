@@ -113,6 +113,11 @@ class SkillHerUser {
   bool get isWomanProvider =>
       gender == UserGender.female && roles.contains(SkillHerRole.provider);
   bool get isTeacher => roles.contains(SkillHerRole.teacher);
+  bool get isClientPortalUser =>
+      roles.contains(SkillHerRole.customer) &&
+      !isWomanProvider &&
+      !isTeacher &&
+      !isAdmin;
 
   SkillHerUser copyWith({
     String? fullName,

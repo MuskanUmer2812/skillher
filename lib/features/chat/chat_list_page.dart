@@ -22,16 +22,16 @@ class ChatListPage extends StatelessWidget {
             const Text(
               'Messages',
               style: TextStyle(
-                color: Color(0xFF5B2D90),
+                color: SkillHerTheme.navy,
                 fontSize: 22,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 4),
             const Text(
               'Real-time chat with providers, learners & mentors',
               style: TextStyle(
-                color: Color(0xFF7A688A),
+                color: SkillHerTheme.textSecondary,
                 fontSize: 13,
               ),
             ),
@@ -42,11 +42,15 @@ class ChatListPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFF1D4EA)),
+                  border: Border.all(color: SkillHerTheme.border),
+                  boxShadow: SkillHerTheme.elevatedShadow,
                 ),
                 child: const Text(
                   'No conversations yet. Message a teacher or service provider to start chatting.',
-                  style: TextStyle(color: Color(0xFF7A688A), fontSize: 13),
+                  style: TextStyle(
+                    color: SkillHerTheme.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               )
             else
@@ -72,24 +76,18 @@ class ChatListPage extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFF1D4EA)),
-                          boxShadow: const <BoxShadow>[
-                            BoxShadow(
-                              color: Color(0x148B5CF6),
-                              blurRadius: 14,
-                              offset: Offset(0, 5),
-                            ),
-                          ],
+                          border: Border.all(color: SkillHerTheme.border),
+                          boxShadow: SkillHerTheme.elevatedShadow,
                         ),
                         child: Row(
                           children: [
                             CircleAvatar(
                               radius: 24,
-                              backgroundColor: const Color(0xFFFCE7F3),
+                              backgroundColor: SkillHerTheme.indigo,
                               child: Text(
                                 thread.peerInitials,
                                 style: const TextStyle(
-                                  color: Color(0xFF5B2D90),
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -109,7 +107,7 @@ class ChatListPage extends StatelessWidget {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            color: Color(0xFF5B2D90),
+                                            color: SkillHerTheme.navy,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -118,7 +116,7 @@ class ChatListPage extends StatelessWidget {
                                       Text(
                                         thread.lastAtLabel,
                                         style: const TextStyle(
-                                          color: Color(0xFF7A688A),
+                                          color: SkillHerTheme.textSecondary,
                                           fontSize: 11,
                                         ),
                                       ),
@@ -141,7 +139,7 @@ class ChatListPage extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF7A688A),
+                                      color: SkillHerTheme.textSecondary,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -156,7 +154,7 @@ class ChatListPage extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEC4899),
+                                  color: SkillHerTheme.teal,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
