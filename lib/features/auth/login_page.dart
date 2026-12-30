@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/hci/skillher_hci.dart';
 import '../../core/theme/skillher_theme.dart';
+import '../../widgets/auth_split_shell.dart';
 import '../../widgets/skillher_logo.dart';
 import '../../widgets/skillher_scope.dart';
 
@@ -167,27 +168,14 @@ class _LoginPageState extends State<LoginPage> {
       body: Container(
         decoration: const BoxDecoration(gradient: SkillHerTheme.screenGradient),
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SkillHerTheme.spacingMd,
-                vertical: SkillHerTheme.spacingMd,
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 22),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: SkillHerTheme.border, width: 1.2),
-                    boxShadow: SkillHerTheme.elevatedShadow,
-                  ),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+          child: SkillHerAuthSplitShell(
+            mobileMaxWidth: 420,
+            tagline: 'Sign in to access your Freelancer, Client, or Admin workspace',
+            formChild: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                         _buildTopBar(context),
                         if (_showVoiceGuide) ...[
                           const SizedBox(height: 12),
@@ -437,10 +425,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   Widget _buildTopBar(BuildContext context) {

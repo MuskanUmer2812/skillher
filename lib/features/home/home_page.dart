@@ -650,26 +650,33 @@ class _HomePageState extends State<HomePage> {
               bottomNavigationBar: Container(
                 decoration: const BoxDecoration(
                   color: _WomenTheme.cardSurface,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                  border: Border(
+                    top: BorderSide(color: SkillHerTheme.border, width: 1.0),
+                  ),
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: Color(0x148B5CF6),
+                      color: Color(0x0D0F172A),
                       blurRadius: 16,
                       offset: Offset(0, -4),
                     ),
                   ],
                 ),
-                child: ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(22)),
-                  child: NavigationBar(
-                    selectedIndex: _selectedTabIndex,
-                    backgroundColor: _WomenTheme.cardSurface,
-                    indicatorColor: _WomenTheme.softPurple,
-                    onDestinationSelected: (index) {
-                      setState(() => _selectedTabIndex = index);
-                    },
-                    destinations: <NavigationDestination>[
+                child: SafeArea(
+                  top: false,
+                  child: Center(
+                    heightFactor: 1.0,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 680),
+                      child: NavigationBar(
+                        height: 68,
+                        selectedIndex: _selectedTabIndex,
+                        backgroundColor: _WomenTheme.cardSurface,
+                        surfaceTintColor: Colors.transparent,
+                        indicatorColor: _WomenTheme.softPurple,
+                        onDestinationSelected: (index) {
+                          setState(() => _selectedTabIndex = index);
+                        },
+                        destinations: <NavigationDestination>[
                       NavigationDestination(
                         icon: const Icon(
                           Icons.home_outlined,
@@ -726,6 +733,8 @@ class _HomePageState extends State<HomePage> {
                         label: SkillHerStrings.tabProfile(isUrdu),
                       ),
                     ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -770,12 +779,22 @@ class _HomePageState extends State<HomePage> {
         .toList();
     final portfolioCount = _appState.portfolioForUser(myUserId).length;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 900;
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+            ),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                isWide ? 24 : 16,
+                14,
+                isWide ? 24 : 16,
+                24,
+              ),
+              children: [
             // Freelancer Portal Badge + 1-tap EN | اردو (RTL) language switcher.
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -866,16 +885,6 @@ class _HomePageState extends State<HomePage> {
                     onTap: () => setState(() => _selectedTabIndex = 4),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _FreelancerMetricPill(
-                    icon: Icons.star_rounded,
-                    value: '${_appState.currentUser.ratingAvg}',
-                    label: isUrdu ? 'ریٹنگ' : 'Rating',
-                    color: SkillHerTheme.amber,
-                    onTap: () => setState(() => _selectedTabIndex = 4),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -951,7 +960,7 @@ class _HomePageState extends State<HomePage> {
               onActionTap: () => setState(() => _selectedTabIndex = 2),
             ),
             const SizedBox(height: 10),
-            _buildFeaturedServicesGrid(services),
+            _buildFeaturedServicesGrid(services, isWide: isWide),
             const SizedBox(height: 22),
             _buildSectionHeader(
               title: SkillHerStrings.popularTutorials(isUrdu),
@@ -962,19 +971,24 @@ class _HomePageState extends State<HomePage> {
             _buildPopularTutorialsList(tutorials),
           ],
         ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  /// Top greeting row with circular profile avatar next to name, role pill, and bell.
+  /// Top greeting row inside an elevated executive card with circular avatar next to name.
   Widget _buildGreetingHeader() {
     final isUrdu = _appState.isUrdu;
     final activeRole = _appState.activeRole;
     final unreadNotifs = _appState.unreadNotificationsCount > 0;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: SkillHerTheme.proCardDecoration(radius: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
         // Circular profile picture ring right next to the user's greeting & name.
         Container(
           padding: const EdgeInsets.all(2.5),
@@ -1110,6 +1124,7 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ],
+      ),
     );
   }
 
@@ -1405,8 +1420,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Two-column Featured Services grid with rounded corners and soft shadows.
-  Widget _buildFeaturedServicesGrid(List<ServiceListing> services) {
+  /// Responsive Featured Services grid (3 cols on Desktop Chrome, 2 on Mobile).
+  Widget _buildFeaturedServicesGrid(
+    List<ServiceListing> services, {
+    bool isWide = false,
+  }) {
     final isUrdu = _appState.isUrdu;
 
     if (services.isEmpty) {
@@ -1421,11 +1439,11 @@ class _HomePageState extends State<HomePage> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: services.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.78,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: isWide ? 3 : 2,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: isWide ? 0.96 : 0.78,
       ),
       itemBuilder: (context, index) {
         final service = services[index];
@@ -1520,7 +1538,9 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}',
+                    service.ratingAvg > 0
+                        ? 'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}'
+                        : 'PKR ${_formatPkr(service.priceMinPkr)}+ • ${service.orderCount} orders',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

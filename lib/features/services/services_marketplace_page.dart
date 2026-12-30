@@ -59,12 +59,15 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
 
     return Stack(
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
-              children: [
+        LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+              ),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
+                children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -275,7 +278,9 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}',
+                                      service.ratingAvg > 0
+                                          ? 'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}'
+                                          : 'PKR ${_formatPkr(service.priceMinPkr)}+ • ${service.orderCount} orders',
                                       style: const TextStyle(
                                         color: SkillHerTheme.rose,
                                         fontSize: 12,
@@ -295,6 +300,7 @@ class _ServicesMarketplacePageState extends State<ServicesMarketplacePage> {
               ],
             ),
           ),
+        ),
         ),
         if (showPostFab)
           Positioned(

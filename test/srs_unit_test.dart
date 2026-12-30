@@ -189,28 +189,42 @@ void main() {
 
     test('Flowchart 1B & UC-12: Accept opens chat, Complete enables review', () {
       final state = SkillHerAppState();
-      final initialChats = state.conversations.length;
+      expect(state.allRequests, isEmpty);
+      expect(state.notifications, isEmpty);
+      expect(state.conversations, isEmpty);
 
-      // Accept pending request req_8821 for Ayesha.
-      state.updateRequestStatus('req_8821', RequestStatus.accepted);
+      // Customer submits a real booking request starting from 0 orders.
+      state.signInWithEmail('usman@skillher.pk');
+      state.submitServiceRequest(
+        service: state.activeServices.first,
+        preferredDate: '12 Jan 2027',
+        requestNote: 'Need 2 stitched suits',
+      );
+      final reqId = state.allRequests.first.requestId;
+
+      // Provider accepts and completes it.
+      state.signInWithEmail('ayesha@skillher.pk');
+      state.updateRequestStatus(reqId, RequestStatus.accepted);
       final acceptedReq =
-          state.allRequests.firstWhere((r) => r.requestId == 'req_8821');
+          state.allRequests.firstWhere((r) => r.requestId == reqId);
       expect(acceptedReq.status, RequestStatus.accepted);
-      expect(state.conversations.length, greaterThanOrEqualTo(initialChats));
+      expect(state.conversations, isNotEmpty);
 
       // Complete and attach Phase 2 review + payment ref.
-      state.updateRequestStatus('req_8821', RequestStatus.completed);
+      state.updateRequestStatus(reqId, RequestStatus.completed);
       state.submitRequestReviewAndPayment(
-        requestId: 'req_8821',
+        requestId: reqId,
         rating: 5,
         comment: 'Excellent finishing!',
         paymentNote: 'EasyPaisa Ref #9981',
       );
       final completedReq =
-          state.allRequests.firstWhere((r) => r.requestId == 'req_8821');
+          state.allRequests.firstWhere((r) => r.requestId == reqId);
       expect(completedReq.status, RequestStatus.completed);
       expect(completedReq.rating, 5);
       expect(completedReq.paymentNote, 'EasyPaisa Ref #9981');
+      expect(state.activeServices.first.orderCount, 1);
+      expect(state.activeServices.first.ratingAvg, 5.0);
     });
   });
 }

@@ -70,13 +70,19 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = state.currentUser;
     final portfolio = state.portfolioForUser(user.userId);
     final myServices = state.servicesForProvider(user.userId);
+    final ordersCount = user.isWomanProvider
+        ? state.receivedRequests.length
+        : state.sentRequests.length;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
+    return LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -186,18 +192,22 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _ProfileStat('${myServices.length}', 'Services'),
-                ),
-                Expanded(
-                  child: _ProfileStat('${portfolio.length}', 'Portfolio'),
-                ),
-                Expanded(
-                  child: _ProfileStat('${user.ratingAvg}★', 'Rating'),
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+              decoration: SkillHerTheme.proCardDecoration(radius: 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _ProfileStat('${myServices.length}', 'Services'),
+                  ),
+                  Expanded(
+                    child: _ProfileStat('${portfolio.length}', 'Portfolio'),
+                  ),
+                  Expanded(
+                    child: _ProfileStat('$ordersCount', 'Orders'),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             Row(
@@ -403,7 +413,8 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ],
         ),
-      ),
+          ),
+        ),
     );
   }
 }

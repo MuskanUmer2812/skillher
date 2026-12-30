@@ -66,12 +66,15 @@ class _LearnPageState extends State<LearnPage> {
       'Teachers',
     ];
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
+    return LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -203,7 +206,9 @@ class _LearnPageState extends State<LearnPage> {
                       ],
                     ),
                     subtitle: Text(
-                      '${teacher.city} • ${teacher.ratingAvg}★ • ${teacher.skills.join(", ")}',
+                      teacher.ratingAvg > 0
+                          ? '${teacher.city} • ${teacher.ratingAvg}★ • ${teacher.skills.join(", ")}'
+                          : '${teacher.city} • ${teacher.skills.join(", ")}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -384,9 +389,10 @@ class _LearnPageState extends State<LearnPage> {
                   );
                 }),
             ],
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
     );
   }
 }

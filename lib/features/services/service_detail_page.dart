@@ -235,7 +235,9 @@ class _ServiceDetailPageState extends State<ServiceDetailPage> {
                         ],
                       ),
                       Text(
-                        '${service.ratingAvg}★ • ${service.orderCount} completed',
+                        service.ratingAvg > 0
+                            ? '${service.ratingAvg}★ • ${service.orderCount} completed'
+                            : '${service.orderCount} completed orders',
                         style: const TextStyle(
                           color: SkillHerTheme.textSecondary,
                           fontSize: 12,

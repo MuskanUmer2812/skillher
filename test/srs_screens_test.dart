@@ -90,9 +90,9 @@ void main() {
     expect(find.text('Message Teacher'), findsOneWidget);
 
     // Save tutor and initiate chat (WF-11).
-    await tester.tap(find.text('Saved Tutor ✓'));
+    await tester.tap(find.text('Save Tutor'));
     await tester.pump();
-    expect(find.text('Save Tutor'), findsOneWidget);
+    expect(find.text('Saved Tutor ✓'), findsOneWidget);
 
     await tester.tap(find.text('Message Teacher'));
     await tester.pumpAndSettle();
@@ -130,6 +130,22 @@ void main() {
   testWidgets('UC-08: ServiceRequestsPage Accept, Decline & Sent Cancel Guard',
       (tester) async {
     final state = SkillHerAppState();
+    // Create real received & sent requests from an initially empty (0) order list.
+    state.signInWithEmail('usman@skillher.pk');
+    state.submitServiceRequest(
+      service: state.activeServices.first,
+      preferredDate: '12 Jan 2027',
+      requestNote: 'Bridal stitching',
+    );
+    state.signInWithEmail('ayesha@skillher.pk');
+    final saraLogo = state.activeServices.firstWhere(
+      (s) => s.title == 'Logo & Brand Kit',
+    );
+    state.submitServiceRequest(
+      service: saraLogo,
+      preferredDate: '18 Jan 2027',
+      requestNote: 'Boutique logo pack',
+    );
 
     await tester.pumpWidget(
       SkillHerScope(
@@ -141,8 +157,8 @@ void main() {
       ),
     );
 
-    // Received tab shows incoming pending request req_8821 for Ayesha.
-    expect(find.text('Custom Bridal Stitching'), findsOneWidget);
+    // Received tab shows incoming pending request for Ayesha.
+    expect(find.text('Custom Stitching'), findsOneWidget);
     expect(find.text('Accept'), findsOneWidget);
     expect(find.text('Decline'), findsOneWidget);
 
@@ -154,7 +170,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('DONE'), findsWidgets);
 
-    // Switch to Sent tab and test Cancel Request on req_8822.
+    // Switch to Sent tab and test Cancel Request on sent Logo & Brand Kit order.
     await tester.tap(find.textContaining('Sent ('));
     await tester.pumpAndSettle();
     expect(find.text('Logo & Brand Kit'), findsOneWidget);
@@ -166,6 +182,8 @@ void main() {
   testWidgets('UC-09: ChatScreen sends message & NotificationsPage marks read',
       (tester) async {
     final state = SkillHerAppState();
+    expect(state.conversations, isEmpty);
+    expect(state.notifications, isEmpty);
 
     await tester.pumpWidget(
       SkillHerScope(
@@ -176,10 +194,28 @@ void main() {
         ),
       ),
     );
+    expect(find.textContaining('No conversations yet'), findsOneWidget);
+
+    // Start a real chat & generate a real notification.
+    state.openOrCreateConversation(
+      peerId: 'u_usman09',
+      peerName: 'Usman Ali',
+      contextType: 'request',
+      contextId: 'req_1',
+      contextTitle: 'Re: Custom Stitching',
+    );
+    state.signInWithEmail('usman@skillher.pk');
+    state.submitServiceRequest(
+      service: state.activeServices.first,
+      preferredDate: '12 Jan 2027',
+      requestNote: 'Booking inquiry',
+    );
+    state.signInWithEmail('ayesha@skillher.pk');
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Usman Ali'));
     await tester.pumpAndSettle();
-    expect(find.text('Re: Custom Bridal Stitching'), findsOneWidget);
+    expect(find.text('Re: Custom Stitching'), findsOneWidget);
 
     await tester.enterText(
       find.byType(TextField),
@@ -228,6 +264,9 @@ void main() {
     );
 
     expect(find.text('Ayesha Younas'), findsOneWidget);
+    expect(find.text('Rating'), findsNothing);
+    expect(find.text('Orders'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(1), 'Peshawar');
@@ -337,6 +376,12 @@ void main() {
   testWidgets('Admin Team can add Team Admin, delete content & control requests',
       (tester) async {
     final state = SkillHerAppState();
+    state.signInWithEmail('usman@skillher.pk');
+    state.submitServiceRequest(
+      service: state.activeServices.first,
+      preferredDate: '12 Jan 2027',
+      requestNote: 'Admin cancel test order',
+    );
     state.signInWithEmail('admin@skillher.pk');
 
     await tester.pumpWidget(
