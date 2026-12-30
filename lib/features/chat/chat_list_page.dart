@@ -13,12 +13,15 @@ class ChatListPage extends StatelessWidget {
     final state = SkillHerScope.of(context);
     final threads = state.conversations;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
+    return LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
             const Text(
               'Messages',
               style: TextStyle(
@@ -174,9 +177,10 @@ class ChatListPage extends StatelessWidget {
                   ),
                 );
               }),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
     );
   }
 }

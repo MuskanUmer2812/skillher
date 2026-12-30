@@ -67,6 +67,7 @@ class SkillHerUser {
     required this.fullName,
     required this.email,
     this.phone,
+    this.age,
     required this.gender,
     required this.roles,
     required this.skills,
@@ -74,7 +75,7 @@ class SkillHerUser {
     required this.city,
     this.isVerified = false,
     this.isActive = true,
-    this.ratingAvg = 4.8,
+    this.ratingAvg = 0.0,
     this.ratingCount = 0,
     this.fcmToken,
     this.learnersCount = 0,
@@ -84,6 +85,7 @@ class SkillHerUser {
   final String fullName;
   final String email;
   final String? phone;
+  final int? age;
   final UserGender gender;
   final List<SkillHerRole> roles;
   final List<String> skills;
@@ -122,6 +124,7 @@ class SkillHerUser {
   SkillHerUser copyWith({
     String? fullName,
     String? phone,
+    int? age,
     List<SkillHerRole>? roles,
     List<String>? skills,
     String? bio,
@@ -137,6 +140,7 @@ class SkillHerUser {
       fullName: fullName ?? this.fullName,
       email: email,
       phone: phone ?? this.phone,
+      age: age ?? this.age,
       gender: gender,
       roles: roles ?? this.roles,
       skills: skills ?? this.skills,

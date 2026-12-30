@@ -75,12 +75,22 @@ class ClientHomeView extends StatelessWidget {
     final hasActiveFilter =
         searchQuery.isNotEmpty || selectedDeliveryMode != null;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 900;
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+            ),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                isWide ? 24 : 16,
+                14,
+                isWide ? 24 : 16,
+                24,
+              ),
+              children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -126,9 +136,12 @@ class ClientHomeView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Client Greeting Header with circular avatar next to name
-            Row(
-              children: [
+            // Client Greeting Header inside crisp executive card
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: SkillHerTheme.proCardDecoration(radius: 20),
+              child: Row(
+                children: [
                 Container(
                   padding: const EdgeInsets.all(2.5),
                   decoration: const BoxDecoration(
@@ -225,6 +238,7 @@ class ClientHomeView extends StatelessWidget {
                   onPressed: onOpenNotifications,
                 ),
               ],
+              ),
             ),
             const SizedBox(height: 14),
 
@@ -639,14 +653,24 @@ class ClientHomeView extends StatelessWidget {
                                 color: SkillHerTheme.teal,
                               ),
                               const Spacer(),
-                              Text(
-                                '${pro.ratingAvg}★',
-                                style: const TextStyle(
-                                  color: SkillHerTheme.amber,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
+                              if (pro.ratingAvg > 0)
+                                Text(
+                                  '${pro.ratingAvg}★',
+                                  style: const TextStyle(
+                                    color: SkillHerTheme.amber,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                )
+                              else
+                                const Text(
+                                  'Verified',
+                                  style: TextStyle(
+                                    color: SkillHerTheme.teal,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -703,11 +727,11 @@ class ClientHomeView extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: filteredServices.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.78,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: isWide ? 3 : 2,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: isWide ? 0.96 : 0.78,
               ),
               itemBuilder: (context, index) {
                 final service = filteredServices[index];
@@ -789,7 +813,9 @@ class ClientHomeView extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}',
+                          service.ratingAvg > 0
+                              ? 'PKR ${_formatPkr(service.priceMinPkr)}+ • ★ ${service.ratingAvg}'
+                              : 'PKR ${_formatPkr(service.priceMinPkr)}+ • ${service.orderCount} orders',
                           style: const TextStyle(
                             color: SkillHerTheme.teal,
                             fontSize: 11,
@@ -804,7 +830,9 @@ class ClientHomeView extends StatelessWidget {
             ),
           ],
         ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -66,9 +66,15 @@ class _ServiceRequestsPageState extends State<ServiceRequestsPage> {
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: LayoutBuilder(
+        builder: (context, constraints) => Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
+            ),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
           // Received / Sent dual-tab bar matching WF-10 (Page 13).
           Container(
             padding: const EdgeInsets.all(4),
@@ -139,11 +145,7 @@ class _ServiceRequestsPageState extends State<ServiceRequestsPage> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFF1D4EA)),
-                ),
+                decoration: SkillHerTheme.proCardDecoration(radius: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -166,13 +168,13 @@ class _ServiceRequestsPageState extends State<ServiceRequestsPage> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFCE7F3),
+                            color: SkillHerTheme.indigoTint,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             req.status.label,
                             style: const TextStyle(
-                              color: Color(0xFFDB2777),
+                              color: SkillHerTheme.indigo,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                             ),
@@ -302,7 +304,10 @@ class _ServiceRequestsPageState extends State<ServiceRequestsPage> {
                 ),
               );
             }),
-        ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -24,8 +24,8 @@ class SkillHerAppState extends ChangeNotifier {
   final List<ChatConversation> _conversations = <ChatConversation>[];
   final List<AppNotification> _notifications = <AppNotification>[];
 
-  final Set<String> _bookmarkedTutorialIds = <String>{'tut_305'};
-  final Set<String> _savedTeacherIds = <String>{'u_sara04'};
+  final Set<String> _bookmarkedTutorialIds = <String>{};
+  final Set<String> _savedTeacherIds = <String>{};
 
   SkillHerUser? _currentUser;
   SkillHerRole _activeRole = SkillHerRole.provider;
@@ -120,14 +120,23 @@ class SkillHerAppState extends ChangeNotifier {
       )
       .length;
 
-  List<ChatConversation> get conversations =>
-      List<ChatConversation>.unmodifiable(_conversations);
+  List<ChatConversation> get conversations => _conversations
+      .where(
+        (c) =>
+            c.participantIds.isEmpty ||
+            c.participantIds.contains(currentUser.userId),
+      )
+      .toList();
 
-  List<AppNotification> get notifications =>
-      List<AppNotification>.unmodifiable(_notifications);
+  List<AppNotification> get notifications => _notifications
+      .where(
+        (n) =>
+            n.recipientId == currentUser.userId || n.recipientId == 'all',
+      )
+      .toList();
 
   int get unreadNotificationsCount =>
-      _notifications.where((n) => !n.isRead).length;
+      notifications.where((n) => !n.isRead).length;
 
   bool isTutorialBookmarked(String tutorialId) =>
       _bookmarkedTutorialIds.contains(tutorialId);
@@ -137,10 +146,11 @@ class SkillHerAppState extends ChangeNotifier {
 
   // ── Authentication & Role Routing (UC-01) ─────────────────────────────────
 
-  /// Signs in a user by email; enforces `isActive` guard and routes by role.
+  /// Signs in a user by email (and optional phone); enforces `isActive` guard.
   /// Returns `null` on success, or an error string if the account is suspended.
-  String? signInWithEmail(String email) {
+  String? signInWithEmail(String email, {String? phone}) {
     final normalized = email.trim().toLowerCase();
+    final trimmedPhone = phone?.trim();
     final existingIndex = _users.indexWhere(
       (u) => u.email.toLowerCase() == normalized,
     );
@@ -150,7 +160,14 @@ class SkillHerAppState extends ChangeNotifier {
       if (!matched.isActive) {
         return 'Account suspended by Admin. Contact SkillHer support.';
       }
-      _currentUser = matched.copyWith(fcmToken: 'fcm_live_${matched.userId}');
+      final updated = matched.copyWith(
+        phone: (trimmedPhone != null && trimmedPhone.isNotEmpty)
+            ? trimmedPhone
+            : matched.phone,
+        fcmToken: 'fcm_live_${matched.userId}',
+      );
+      _users[existingIndex] = updated;
+      _currentUser = updated;
       _activeRole = matched.roles.contains(SkillHerRole.admin)
           ? SkillHerRole.admin
           : matched.roles.first;
@@ -173,6 +190,9 @@ class SkillHerAppState extends ChangeNotifier {
       userId: 'u_demo_${++_idCounter}',
       fullName: cleanName.isEmpty ? 'Ayesha' : cleanName,
       email: normalized,
+      phone: (trimmedPhone != null && trimmedPhone.isNotEmpty)
+          ? trimmedPhone
+          : null,
       gender: UserGender.female,
       roles: isAdminDemo
           ? const <SkillHerRole>[SkillHerRole.admin]
@@ -182,8 +202,8 @@ class SkillHerAppState extends ChangeNotifier {
       city: 'Bannu',
       isVerified: true,
       isActive: true,
-      ratingAvg: 4.8,
-      ratingCount: 12,
+      ratingAvg: 0.0,
+      ratingCount: 0,
       fcmToken: 'fcm_demo_$_idCounter',
     );
     _users.add(newUser);
@@ -193,17 +213,21 @@ class SkillHerAppState extends ChangeNotifier {
     return null;
   }
 
-  /// Registers a new user from WF-03 enforcing Male/Female role rules (Page 6).
+  /// Registers a new user from WF-03 enforcing Male 18+ / Female role rules.
   String? registerAccount({
     required String fullName,
     required String email,
     String? phone,
+    int? age,
     required UserGender gender,
     required List<SkillHerRole> selectedRoles,
   }) {
     final normalizedEmail = email.trim().toLowerCase();
     if (_users.any((u) => u.email.toLowerCase() == normalizedEmail)) {
       return 'An account with this email already exists. Please sign in.';
+    }
+    if (gender == UserGender.male && age != null && age < 18) {
+      return 'Access denied: Male users under 18 cannot access SkillHer.';
     }
 
     // Enforce SRS scope rule: Male accounts default to Customer / Learner.
@@ -228,6 +252,7 @@ class SkillHerAppState extends ChangeNotifier {
       fullName: fullName.trim(),
       email: normalizedEmail,
       phone: phone?.trim().isEmpty ?? true ? null : phone!.trim(),
+      age: age,
       gender: gender,
       roles: sanitizedRoles,
       skills: const <String>['stitching'],
@@ -235,7 +260,7 @@ class SkillHerAppState extends ChangeNotifier {
       city: 'Bannu',
       isVerified: false,
       isActive: true,
-      ratingAvg: 5.0,
+      ratingAvg: 0.0,
       ratingCount: 0,
       fcmToken: 'fcm_reg_$_idCounter',
     );
@@ -362,7 +387,7 @@ class SkillHerAppState extends ChangeNotifier {
       priceMaxPkr: priceMinPkr + 1500,
       pricingUnit: 'per job',
       deliveryMode: deliveryMode,
-      ratingAvg: 5.0,
+      ratingAvg: 0.0,
       orderCount: 0,
       status: ListingStatus.pendingReview,
       isActive: true,
@@ -481,6 +506,15 @@ class SkillHerAppState extends ChangeNotifier {
     );
     _requests[index] = updated;
 
+    if (nextStatus == RequestStatus.completed) {
+      final svcIdx = _services.indexWhere((s) => s.serviceId == updated.serviceId);
+      if (svcIdx != -1) {
+        _services[svcIdx] = _services[svcIdx].copyWith(
+          orderCount: _services[svcIdx].orderCount + 1,
+        );
+      }
+    }
+
     if (nextStatus == RequestStatus.accepted) {
       openOrCreateConversation(
         peerId: updated.customerId == currentUser.userId
@@ -516,13 +550,45 @@ class SkillHerAppState extends ChangeNotifier {
   }) {
     final index = _requests.indexWhere((r) => r.requestId == requestId);
     if (index == -1) return;
-    _requests[index] = _requests[index].copyWith(
+    final req = _requests[index].copyWith(
       rating: rating,
       reviewComment: comment.trim(),
       paymentNote: paymentNote?.trim().isEmpty ?? true
           ? _requests[index].paymentNote
           : paymentNote!.trim(),
     );
+    _requests[index] = req;
+
+    final svcReviews = _requests
+        .where((r) => r.serviceId == req.serviceId && r.rating != null)
+        .map((r) => r.rating!)
+        .toList();
+    if (svcReviews.isNotEmpty) {
+      final svcAvg =
+          svcReviews.reduce((a, b) => a + b) / svcReviews.length;
+      final svcIdx = _services.indexWhere((s) => s.serviceId == req.serviceId);
+      if (svcIdx != -1) {
+        _services[svcIdx] = _services[svcIdx].copyWith(
+          ratingAvg: double.parse(svcAvg.toStringAsFixed(1)),
+        );
+      }
+    }
+
+    final provReviews = _requests
+        .where((r) => r.providerId == req.providerId && r.rating != null)
+        .map((r) => r.rating!)
+        .toList();
+    if (provReviews.isNotEmpty) {
+      final provAvg =
+          provReviews.reduce((a, b) => a + b) / provReviews.length;
+      final provIdx = _users.indexWhere((u) => u.userId == req.providerId);
+      if (provIdx != -1) {
+        _users[provIdx] = _users[provIdx].copyWith(
+          ratingAvg: double.parse(provAvg.toStringAsFixed(1)),
+          ratingCount: provReviews.length,
+        );
+      }
+    }
     notifyListeners();
   }
 
@@ -770,7 +836,7 @@ class SkillHerAppState extends ChangeNotifier {
       city: city.trim().isEmpty ? 'Bannu' : city.trim(),
       isVerified: true,
       isActive: true,
-      ratingAvg: 5.0,
+      ratingAvg: 0.0,
       ratingCount: 0,
     );
     _users.insert(0, created);
@@ -904,8 +970,8 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: true,
         isActive: true,
-        ratingAvg: 4.8,
-        ratingCount: 32,
+        ratingAvg: 0.0,
+        ratingCount: 0,
       ),
       SkillHerUser(
         userId: 'u_sara04',
@@ -919,9 +985,9 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: true,
         isActive: true,
-        ratingAvg: 4.9,
-        ratingCount: 44,
-        learnersCount: 240,
+        ratingAvg: 0.0,
+        ratingCount: 0,
+        learnersCount: 0,
       ),
       SkillHerUser(
         userId: 'u_muskan02',
@@ -934,9 +1000,9 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: true,
         isActive: true,
-        ratingAvg: 4.9,
-        ratingCount: 19,
-        learnersCount: 115,
+        ratingAvg: 0.0,
+        ratingCount: 0,
+        learnersCount: 0,
       ),
       SkillHerUser(
         userId: 'u_kiran03',
@@ -949,9 +1015,9 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: true,
         isActive: true,
-        ratingAvg: 4.7,
-        ratingCount: 21,
-        learnersCount: 95,
+        ratingAvg: 0.0,
+        ratingCount: 0,
+        learnersCount: 0,
       ),
       SkillHerUser(
         userId: 'u_wajiha05',
@@ -964,9 +1030,9 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: true,
         isActive: true,
-        ratingAvg: 4.9,
-        ratingCount: 28,
-        learnersCount: 180,
+        ratingAvg: 0.0,
+        ratingCount: 0,
+        learnersCount: 0,
       ),
       SkillHerUser(
         userId: 'u_usman09',
@@ -979,8 +1045,8 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: false,
         isActive: true,
-        ratingAvg: 5.0,
-        ratingCount: 4,
+        ratingAvg: 0.0,
+        ratingCount: 0,
       ),
       SkillHerUser(
         userId: 'u_admin01',
@@ -993,7 +1059,7 @@ class SkillHerAppState extends ChangeNotifier {
         city: 'Bannu',
         isVerified: true,
         isActive: true,
-        ratingAvg: 5.0,
+        ratingAvg: 0.0,
         ratingCount: 0,
       ),
     ]);
@@ -1001,38 +1067,7 @@ class SkillHerAppState extends ChangeNotifier {
     _currentUser = _users.first;
     _activeRole = SkillHerRole.provider;
 
-    _portfolioItems.addAll(const <PortfolioItem>[
-      PortfolioItem(
-        portfolioId: 'pf_1',
-        userId: 'u_ayesha01',
-        categoryId: 'stitching',
-        categoryLabel: 'Stitching',
-        title: 'Bridal Lehnga Stitching',
-        description: 'Hand-finished silk lining and custom borders.',
-        mediaType: 'image',
-        tagLabel: 'Stitching',
-      ),
-      PortfolioItem(
-        portfolioId: 'pf_2',
-        userId: 'u_ayesha01',
-        categoryId: 'stitching',
-        categoryLabel: 'Embroidery',
-        title: 'Floral Neckline Embroidery',
-        description: 'Fine threadwork on cotton lawn suits.',
-        mediaType: 'image',
-        tagLabel: 'Embroidery',
-      ),
-      PortfolioItem(
-        portfolioId: 'pf_3',
-        userId: 'u_ayesha01',
-        categoryId: 'graphic-design',
-        categoryLabel: 'Design',
-        title: 'Boutique Brand Tag',
-        description: 'Minimal pastel packaging card design.',
-        mediaType: 'image',
-        tagLabel: 'Design',
-      ),
-    ]);
+    // Portfolio items, orders, chats, and notifications start empty (0).
 
     _services.addAll(const <ServiceListing>[
       ServiceListing(
@@ -1048,8 +1083,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 4500,
         pricingUnit: 'per suit',
         deliveryMode: 'Home / Local',
-        ratingAvg: 4.8,
-        orderCount: 32,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'Bridal Suit',
@@ -1068,8 +1103,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 7000,
         pricingUnit: 'per kit',
         deliveryMode: 'Remote',
-        ratingAvg: 4.9,
-        orderCount: 41,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'Logo Sample',
@@ -1088,8 +1123,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 15000,
         pricingUnit: 'mo',
         deliveryMode: 'Remote',
-        ratingAvg: 4.9,
-        orderCount: 19,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'Social Kit',
@@ -1108,8 +1143,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 3500,
         pricingUnit: 'job',
         deliveryMode: 'Remote',
-        ratingAvg: 4.7,
-        orderCount: 25,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'SEO Article',
@@ -1128,8 +1163,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 12000,
         pricingUnit: 'session',
         deliveryMode: 'Home / Local',
-        ratingAvg: 4.8,
-        orderCount: 17,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'Makeup Look',
@@ -1148,8 +1183,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 14000,
         pricingUnit: 'project',
         deliveryMode: 'Remote',
-        ratingAvg: 4.9,
-        orderCount: 14,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'Web UI',
@@ -1168,8 +1203,8 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 4000,
         pricingUnit: 'setup',
         deliveryMode: 'Remote',
-        ratingAvg: 4.8,
-        orderCount: 29,
+        ratingAvg: 0.0,
+        orderCount: 0,
         status: ListingStatus.active,
         isActive: true,
         previewTag: 'Gig Audit',
@@ -1188,7 +1223,7 @@ class SkillHerAppState extends ChangeNotifier {
         priceMaxPkr: 3000,
         pricingUnit: 'per job',
         deliveryMode: 'Remote',
-        ratingAvg: 4.8,
+        ratingAvg: 0.0,
         orderCount: 0,
         status: ListingStatus.pendingReview,
         isActive: true,
@@ -1211,7 +1246,7 @@ class SkillHerAppState extends ChangeNotifier {
         durationLabel: '28 mins',
         tags: <String>['canva', 'logo', 'fiverr'],
         status: ListingStatus.active,
-        viewsCount: 184,
+        viewsCount: 0,
       ),
       TutorialItem(
         tutorialId: 'tut_306',
@@ -1226,7 +1261,7 @@ class SkillHerAppState extends ChangeNotifier {
         durationLabel: '26 mins',
         tags: <String>['stitching', 'collar'],
         status: ListingStatus.active,
-        viewsCount: 142,
+        viewsCount: 0,
       ),
       TutorialItem(
         tutorialId: 'tut_307',
@@ -1241,7 +1276,7 @@ class SkillHerAppState extends ChangeNotifier {
         durationLabel: '18 pg',
         tags: <String>['seo', 'writing'],
         status: ListingStatus.active,
-        viewsCount: 96,
+        viewsCount: 0,
       ),
       TutorialItem(
         tutorialId: 'tut_308',
@@ -1256,7 +1291,7 @@ class SkillHerAppState extends ChangeNotifier {
         durationLabel: '45 mins',
         tags: <String>['flutter', 'dart'],
         status: ListingStatus.active,
-        viewsCount: 210,
+        viewsCount: 0,
       ),
       TutorialItem(
         tutorialId: 'tut_309',
@@ -1271,7 +1306,7 @@ class SkillHerAppState extends ChangeNotifier {
         durationLabel: '32 mins',
         tags: <String>['makeup', 'bridal'],
         status: ListingStatus.active,
-        viewsCount: 175,
+        viewsCount: 0,
       ),
       TutorialItem(
         tutorialId: 'tut_311',
@@ -1286,7 +1321,7 @@ class SkillHerAppState extends ChangeNotifier {
         durationLabel: '12 pg',
         tags: <String>['fiverr', 'freelancing'],
         status: ListingStatus.active,
-        viewsCount: 240,
+        viewsCount: 0,
       ),
       // Pending tutorial for Admin Moderation Queue (WF-14).
       TutorialItem(
@@ -1303,179 +1338,6 @@ class SkillHerAppState extends ChangeNotifier {
         tags: <String>['canva', 'thumbnail'],
         status: ListingStatus.pendingReview,
         viewsCount: 0,
-      ),
-    ]);
-
-    _requests.addAll(const <ServiceRequest>[
-      ServiceRequest(
-        requestId: 'req_8821',
-        serviceId: 'svc_1042',
-        serviceTitle: 'Custom Bridal Stitching',
-        customerId: 'u_usman09',
-        customerName: 'Usman A. (Customer)',
-        providerId: 'u_ayesha01',
-        providerName: 'Ayesha Younas',
-        categoryId: 'stitching',
-        requestNote: 'Need 2 stitched suits for family wedding.',
-        preferredDate: '12 Jan 2027',
-        deliveryMode: 'Home / Local',
-        status: RequestStatus.pending,
-        quotedPricePkr: 2200,
-      ),
-      ServiceRequest(
-        requestId: 'req_8822',
-        serviceId: 'svc_1043',
-        serviceTitle: 'Logo & Brand Kit',
-        customerId: 'u_ayesha01',
-        customerName: 'Ayesha Younas',
-        providerId: 'u_sara04',
-        providerName: 'Sara Khan',
-        categoryId: 'graphic-design',
-        requestNote: 'Pastel boutique logo with packaging tags.',
-        preferredDate: '18 Jan 2027',
-        deliveryMode: 'Remote',
-        status: RequestStatus.accepted,
-        quotedPricePkr: 3500,
-      ),
-      ServiceRequest(
-        requestId: 'req_8823',
-        serviceId: 'svc_1046',
-        serviceTitle: 'Party Makeup Booking',
-        customerId: 'u_usman09',
-        customerName: 'Hira M.',
-        providerId: 'u_ayesha01',
-        providerName: 'Ayesha Younas',
-        categoryId: 'makeup-beauty',
-        requestNote: 'Soft glam makeup session.',
-        preferredDate: '04 Jan 2027',
-        deliveryMode: 'Home / Local',
-        status: RequestStatus.completed,
-        quotedPricePkr: 4000,
-        rating: 5,
-        reviewComment: 'Neat and punctual work!',
-      ),
-    ]);
-
-    _conversations.addAll(const <ChatConversation>[
-      ChatConversation(
-        conversationId: 'conv_01',
-        participantIds: <String>['u_ayesha01', 'u_usman09'],
-        peerId: 'u_usman09',
-        peerName: 'Usman Ali',
-        isPeerOnline: true,
-        contextType: 'request',
-        contextId: 'req_8821',
-        contextTitle: 'Re: Custom Bridal Stitching',
-        contextStatus: 'Accepted',
-        lastMessage: 'Received! Estimated quote: PKR 2,200/suit.',
-        lastAtLabel: '10:06 AM',
-        unreadCount: 1,
-        messages: <ChatMessage>[
-          ChatMessage(
-            messageId: 'm1',
-            senderId: 'u_usman09',
-            text: 'Assalam-o-Alaikum! Can you stitch 2 suits by 15 Jan?',
-            sentAtLabel: '10:02 AM',
-            isRead: true,
-          ),
-          ChatMessage(
-            messageId: 'm2',
-            senderId: 'u_ayesha01',
-            text: 'W.Salam! Yes, please share design photo & measurements.',
-            sentAtLabel: '10:04 AM',
-            isRead: true,
-          ),
-          ChatMessage(
-            messageId: 'm3',
-            senderId: 'u_usman09',
-            text: 'Here is the lace sample.',
-            sentAtLabel: '10:05 AM',
-            attachmentLabel: 'lace_sample.jpg',
-            isRead: true,
-          ),
-          ChatMessage(
-            messageId: 'm4',
-            senderId: 'u_ayesha01',
-            text: 'Received! Estimated quote: PKR 2,200/suit.',
-            sentAtLabel: '10:06 AM',
-            isRead: false,
-          ),
-        ],
-      ),
-      ChatConversation(
-        conversationId: 'conv_02',
-        participantIds: <String>['u_ayesha01', 'u_sara04'],
-        peerId: 'u_sara04',
-        peerName: 'Sara Khan (Tutor)',
-        isPeerOnline: true,
-        contextType: 'tutorial',
-        contextId: 'tut_305',
-        contextTitle: 'Canva Logo Design Q&A',
-        contextStatus: 'Mentor',
-        lastMessage: 'Sent the Illustrator tutorial PDF!',
-        lastAtLabel: '42 min ago',
-        unreadCount: 1,
-        messages: <ChatMessage>[
-          ChatMessage(
-            messageId: 'm5',
-            senderId: 'u_sara04',
-            text: 'Sent the Illustrator tutorial PDF!',
-            sentAtLabel: '42 min ago',
-            attachmentLabel: 'illustrator_guide.pdf',
-            isRead: false,
-          ),
-        ],
-      ),
-    ]);
-
-    _notifications.addAll(const <AppNotification>[
-      AppNotification(
-        notificationId: 'n1',
-        recipientId: 'u_ayesha01',
-        type: 'request',
-        title: 'New Service Request',
-        body: 'Usman Ali requested Custom Stitching.',
-        refType: 'service_request',
-        refId: 'req_8821',
-        isRead: false,
-        isToday: true,
-        timeLabel: '5 min ago • Push (FCM)',
-      ),
-      AppNotification(
-        notificationId: 'n2',
-        recipientId: 'u_ayesha01',
-        type: 'chat',
-        title: 'New Message from Sara K.',
-        body: '"Sent the Illustrator tutorial PDF!"',
-        refType: 'conversation',
-        refId: 'conv_02',
-        isRead: false,
-        isToday: true,
-        timeLabel: '42 min ago',
-      ),
-      AppNotification(
-        notificationId: 'n3',
-        recipientId: 'u_ayesha01',
-        type: 'request',
-        title: 'Request Accepted',
-        body: 'Sara approved your Logo Design booking.',
-        refType: 'service_request',
-        refId: 'req_8822',
-        isRead: true,
-        isToday: true,
-        timeLabel: '2 hrs ago',
-      ),
-      AppNotification(
-        notificationId: 'n4',
-        recipientId: 'u_ayesha01',
-        type: 'admin',
-        title: 'Listing Approved by Admin',
-        body: '"Custom Bridal Stitching" is now live.',
-        refType: 'service',
-        refId: 'svc_1042',
-        isRead: true,
-        isToday: false,
-        timeLabel: 'Yesterday',
       ),
     ]);
   }

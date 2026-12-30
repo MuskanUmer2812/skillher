@@ -62,165 +62,180 @@ class _OnboardingPageState extends State<OnboardingPage> {
       body: Container(
         decoration: const BoxDecoration(gradient: SkillHerTheme.screenGradient),
         child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SkillHerTheme.spacingLg,
-                  vertical: SkillHerTheme.spacingMd,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 12),
-                    const Center(child: SkillHerLogo(size: 68)),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'SkillHer',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: SkillHerTheme.navy,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 900;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isWide ? 540 : 440),
+                  child: Container(
+                    margin: EdgeInsets.symmetric(
+                      horizontal: SkillHerTheme.spacingMd,
+                      vertical: isWide ? 28 : SkillHerTheme.spacingSm,
                     ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'LEARN • OFFER • EARN',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: SkillHerTheme.teal,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: PageView.builder(
-                        controller: _pageController,
-                        itemCount: _slides.length,
-                        onPageChanged: (index) {
-                          setState(() => _currentIndex = index);
-                        },
-                        itemBuilder: (context, index) {
-                          final slide = _slides[index];
-                          return Container(
-                            margin: const EdgeInsets.symmetric(
-                              vertical: 4,
-                              horizontal: 2,
-                            ),
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: SkillHerTheme.cardSurface,
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: SkillHerTheme.border,
-                                width: 1.2,
-                              ),
-                              boxShadow: SkillHerTheme.elevatedShadow,
-                            ),
-                            child: Center(
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      width: 76,
-                                      height: 76,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: <Color>[
-                                            slide.accent,
-                                            SkillHerTheme.indigo,
-                                          ],
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                        ),
-                                        shape: BoxShape.circle,
-                                        boxShadow: const <BoxShadow>[
-                                          BoxShadow(
-                                            color: Color(0x334F46E5),
-                                            blurRadius: 14,
-                                            offset: Offset(0, 6),
+                    padding: EdgeInsets.all(isWide ? 28 : 20),
+                    decoration: isWide
+                        ? SkillHerTheme.proCardDecoration(radius: 26)
+                        : null,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 6),
+                        const Center(child: SkillHerLogo(size: 68)),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'SkillHer',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: SkillHerTheme.navy,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'LEARN • OFFER • EARN',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: SkillHerTheme.teal,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Expanded(
+                          child: PageView.builder(
+                            controller: _pageController,
+                            itemCount: _slides.length,
+                            onPageChanged: (index) {
+                              setState(() => _currentIndex = index);
+                            },
+                            itemBuilder: (context, index) {
+                              final slide = _slides[index];
+                              return Container(
+                                margin: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                  horizontal: 2,
+                                ),
+                                padding: const EdgeInsets.all(22),
+                                decoration: SkillHerTheme.proCardDecoration(
+                                  radius: 22,
+                                ),
+                                child: Center(
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          width: 78,
+                                          height: 78,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: <Color>[
+                                                slide.accent,
+                                                SkillHerTheme.indigo,
+                                              ],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                            ),
+                                            shape: BoxShape.circle,
+                                            boxShadow: const <BoxShadow>[
+                                              BoxShadow(
+                                                color: Color(0x2E4F46E5),
+                                                blurRadius: 16,
+                                                offset: Offset(0, 6),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                      child: Icon(
-                                        slide.icon,
-                                        size: 38,
-                                        color: Colors.white,
-                                      ),
+                                          child: Icon(
+                                            slide.icon,
+                                            size: 38,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 18),
+                                        Text(
+                                          slide.title,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: SkillHerTheme.navy,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: -0.3,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          slide.body,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: SkillHerTheme.textSecondary,
+                                            fontSize: 13,
+                                            height: 1.5,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 18),
-                                    Text(
-                                      slide.title,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: SkillHerTheme.navy,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      slide.body,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: SkillHerTheme.textSecondary,
-                                        fontSize: 13,
-                                        height: 1.45,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children:
+                              List<Widget>.generate(_slides.length, (index) {
+                            final active = index == _currentIndex;
+                            return GestureDetector(
+                              onTap: () => _pageController.animateToPage(
+                                index,
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOut,
+                              ),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                width: active ? 26 : 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? SkillHerTheme.indigo
+                                      : SkillHerTheme.borderStrong,
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List<Widget>.generate(_slides.length, (index) {
-                        final active = index == _currentIndex;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: active ? 24 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? SkillHerTheme.indigo
-                                : SkillHerTheme.border,
-                            borderRadius: BorderRadius.circular(6),
+                            );
+                          }),
+                        ),
+                        const SizedBox(height: 20),
+                        FilledButton(
+                          onPressed: widget.onGetStarted,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 52),
                           ),
-                        );
-                      }),
+                          child: const Text('Get Started'),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton(
+                          onPressed: widget.onLoginTap,
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 48),
+                          ),
+                          child: const Text('Already have an account? Login'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: widget.onGetStarted,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 52),
-                      ),
-                      child: const Text('Get Started'),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton(
-                      onPressed: widget.onLoginTap,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 48),
-                      ),
-                      child: const Text('Already have an account? Login'),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),

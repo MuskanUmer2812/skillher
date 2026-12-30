@@ -68,45 +68,93 @@ class NotificationsPage extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (todayList.isNotEmpty) ...[
-            const Text(
-              'TODAY',
-              style: TextStyle(
-                color: SkillHerTheme.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
+      body: LayoutBuilder(
+        builder: (context, constraints) => Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: SkillHerTheme.maxContentWidth(constraints.maxWidth),
             ),
-            const SizedBox(height: 8),
-            ...todayList.map(
-              (n) => _NotifCard(
-                notification: n,
-                onTap: () => _openDeepLink(context, n),
-              ),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (todayList.isEmpty && earlierList.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 36,
+                      horizontal: 20,
+                    ),
+                    decoration: SkillHerTheme.proCardDecoration(radius: 20),
+                    child: const Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor: SkillHerTheme.indigoTint,
+                          child: Icon(
+                            Icons.notifications_none_rounded,
+                            color: SkillHerTheme.indigo,
+                            size: 28,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'No notifications yet',
+                          style: TextStyle(
+                            color: SkillHerTheme.navy,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Your order updates, messages, and alerts will appear here.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: SkillHerTheme.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (todayList.isNotEmpty) ...[
+                  const Text(
+                    'TODAY',
+                    style: TextStyle(
+                      color: SkillHerTheme.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...todayList.map(
+                    (n) => _NotifCard(
+                      notification: n,
+                      onTap: () => _openDeepLink(context, n),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (earlierList.isNotEmpty) ...[
+                  const Text(
+                    'EARLIER',
+                    style: TextStyle(
+                      color: SkillHerTheme.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...earlierList.map(
+                    (n) => _NotifCard(
+                      notification: n,
+                      onTap: () => _openDeepLink(context, n),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 16),
-          ],
-          if (earlierList.isNotEmpty) ...[
-            const Text(
-              'EARLIER',
-              style: TextStyle(
-                color: SkillHerTheme.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ...earlierList.map(
-              (n) => _NotifCard(
-                notification: n,
-                onTap: () => _openDeepLink(context, n),
-              ),
-            ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -127,14 +175,14 @@ class _NotifCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFF1D4EA)),
+        side: const BorderSide(color: SkillHerTheme.border),
       ),
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: notification.isRead
               ? SkillHerTheme.infoSurface
-              : const Color(0xFFFCE7F3),
+              : SkillHerTheme.indigoTint,
           child: Icon(
             notification.type == 'chat'
                 ? Icons.chat_bubble_outline
@@ -143,7 +191,7 @@ class _NotifCard extends StatelessWidget {
                     : Icons.assignment_outlined,
             color: notification.isRead
                 ? SkillHerTheme.navy
-                : const Color(0xFFDB2777),
+                : SkillHerTheme.indigo,
           ),
         ),
         title: Row(
@@ -154,7 +202,7 @@ class _NotifCard extends StatelessWidget {
                 height: 8,
                 margin: const EdgeInsets.only(right: 6),
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEC4899),
+                  color: SkillHerTheme.rose,
                   shape: BoxShape.circle,
                 ),
               ),

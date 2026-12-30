@@ -74,13 +74,126 @@ void main() {
       ),
     );
 
+    final createBtn = find.widgetWithText(FilledButton, 'Create Account');
+    await tester.scrollUntilVisible(
+      createBtn,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(createBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pump();
+    expect(find.text('Please enter your phone number'), findsOneWidget);
+    expect(find.text('Please confirm your password'), findsOneWidget);
+
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Usman Ali');
     await tester.enterText(fields.at(1), 'usman.new@skillher.pk');
+    await tester.enterText(fields.at(2), '+92 300 1234567');
     await tester.enterText(fields.at(3), 'password123');
+    await tester.enterText(fields.at(4), 'mismatch123');
 
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(createBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pump();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+
+    await tester.enterText(fields.at(4), 'password123');
+
+    // Selecting Female prompts for Freelancer or Client.
+    await tester.ensureVisible(find.text('Female'));
+    expect(find.byIcon(Icons.female_rounded), findsNothing);
+    expect(find.byIcon(Icons.male_rounded), findsNothing);
+    await tester.tap(find.text('Female'));
+    await tester.pumpAndSettle();
+    expect(find.text('Freelancer'), findsOneWidget);
+    expect(find.text('Client'), findsOneWidget);
+
+    // Selecting Male asks for age and blocks under-18 access.
     await tester.ensureVisible(find.text('Male'));
     await tester.tap(find.text('Male'));
+    await tester.pumpAndSettle();
+
+    final ageField = find.byType(TextFormField).at(5);
+    await tester.ensureVisible(ageField);
+    await tester.enterText(ageField, '16');
+    await tester.pump();
+    expect(find.textContaining('Under 18'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      createBtn,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(createBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pump();
+    expect(
+      find.text('Access denied: Users under 18 cannot access SkillHer'),
+      findsOneWidget,
+    );
+    expect(registeredEmail, isNull);
+
+    // 18+ Male user is permitted and registered as Customer.
+    await tester.ensureVisible(ageField);
+    await tester.enterText(ageField, '22');
+    await tester.pump();
+    expect(find.textContaining('Role: Customer'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      createBtn,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(createBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pumpAndSettle();
+
+    expect(registeredEmail, 'usman.new@skillher.pk');
+    expect(state.currentUser.phone, '+92 300 1234567');
+    expect(state.currentUser.age, 22);
+    expect(state.currentUser.roles, contains(SkillHerRole.customer));
+    expect(state.currentUser.roles, isNot(contains(SkillHerRole.provider)));
+  });
+
+  testWidgets('WF-03 Female registration assigns Freelancer or Client role',
+      (tester) async {
+    final state = SkillHerAppState();
+    String? registeredEmail;
+
+    await tester.pumpWidget(
+      SkillHerScope(
+        state: state,
+        child: MaterialApp(
+          theme: SkillHerTheme.lightTheme,
+          home: RegisterPage(
+            onRegistered: (email) => registeredEmail = email,
+          ),
+        ),
+      ),
+    );
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Sana Khan');
+    await tester.enterText(fields.at(1), 'sana.freelancer@skillher.pk');
+    await tester.enterText(fields.at(2), '+92 311 9876543');
+    await tester.enterText(fields.at(3), 'password123');
+    await tester.enterText(fields.at(4), 'password123');
+
+    await tester.ensureVisible(find.text('Female'));
+    expect(find.byIcon(Icons.female_rounded), findsNothing);
+    expect(find.byIcon(Icons.male_rounded), findsNothing);
+    await tester.tap(find.text('Female'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Freelancer'));
+    await tester.tap(find.text('Freelancer'));
     await tester.pump();
 
     final createBtn = find.widgetWithText(FilledButton, 'Create Account');
@@ -89,13 +202,36 @@ void main() {
       150,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(createBtn);
     await tester.pumpAndSettle();
     await tester.tap(createBtn);
     await tester.pumpAndSettle();
 
-    expect(registeredEmail, 'usman.new@skillher.pk');
-    expect(state.currentUser.roles, contains(SkillHerRole.customer));
-    expect(state.currentUser.roles, isNot(contains(SkillHerRole.provider)));
+    expect(registeredEmail, 'sana.freelancer@skillher.pk');
+    expect(state.currentUser.roles, contains(SkillHerRole.provider));
+    expect(state.activeRole, SkillHerRole.provider);
+
+    // Also verify Client option maps Female account to Client dashboard role.
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(1), 'sana.client@skillher.pk');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Client'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await tester.tap(createBtn);
+    await tester.pumpAndSettle();
+
+    expect(registeredEmail, 'sana.client@skillher.pk');
+    expect(state.currentUser.roles, <SkillHerRole>[SkillHerRole.customer]);
+    expect(state.currentUser.isClientPortalUser, isTrue);
   });
 
   testWidgets(
@@ -262,6 +398,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final state = SkillHerAppState();
+    state.signInWithEmail('usman@skillher.pk');
+    state.submitServiceRequest(
+      service: state.activeServices.first,
+      preferredDate: '12 Jan 2027',
+      requestNote: 'Order oversight check',
+    );
     state.signInWithEmail('admin@skillher.pk');
 
     await tester.pumpWidget(
@@ -321,6 +463,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Requests ('));
     await tester.pumpAndSettle();
-    expect(find.text('Custom Bridal Stitching'), findsOneWidget);
+    expect(find.text('Custom Stitching'), findsOneWidget);
   });
 }

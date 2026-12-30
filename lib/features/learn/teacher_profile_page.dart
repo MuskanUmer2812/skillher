@@ -93,14 +93,16 @@ class TeacherProfilePage extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _StatTile(
-                  value: '${teacher.ratingAvg}★',
-                  label: 'Rating',
+                  value: teacher.ratingCount > 0
+                      ? '${teacher.ratingAvg}★'
+                      : '${teacher.ratingCount}',
+                  label: teacher.ratingCount > 0 ? 'Rating' : 'Reviews',
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _StatTile(
-                  value: '${teacher.learnersCount > 0 ? teacher.learnersCount : 120}',
+                  value: '${teacher.learnersCount}',
                   label: 'Learners',
                 ),
               ),
