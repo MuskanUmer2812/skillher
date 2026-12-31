@@ -23,7 +23,6 @@ class ServiceProviderShellScreen extends StatefulWidget {
     this.gender = UserGender.female,
     this.isAdminPreview = false,
     this.repository,
-    this.onSwitchToClient,
     this.onSignOut,
   });
 
@@ -34,7 +33,6 @@ class ServiceProviderShellScreen extends StatefulWidget {
   final UserGender gender;
   final bool isAdminPreview;
   final ServiceProviderRepository? repository;
-  final VoidCallback? onSwitchToClient;
   final VoidCallback? onSignOut;
 
   @override
@@ -113,7 +111,7 @@ class _ServiceProviderShellScreenState
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Only registered women accounts can open the Service Provider dashboard. Male accounts use Customer mode.',
+                      'Only registered women accounts can open the Service Provider dashboard.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: ProviderTheme.muted,
@@ -122,14 +120,14 @@ class _ServiceProviderShellScreenState
                       ),
                     ),
                     const SizedBox(height: 18),
-                    if (widget.onSwitchToClient != null)
+                    if (widget.onSignOut != null)
                       FilledButton(
-                        onPressed: widget.onSwitchToClient,
+                        onPressed: widget.onSignOut,
                         style: FilledButton.styleFrom(
-                          backgroundColor: ProviderTheme.berry,
+                          backgroundColor: ProviderTheme.primary,
                           minimumSize: const Size(double.infinity, 46),
                         ),
-                        child: const Text('Switch to Customer Mode'),
+                        child: const Text('Back to Sign In'),
                       ),
                   ],
                 ),
@@ -210,12 +208,6 @@ class _ServiceProviderShellScreenState
               ],
             ),
             actions: [
-              if (widget.onSwitchToClient != null)
-                TextButton.icon(
-                  onPressed: widget.onSwitchToClient,
-                  icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                  label: const Text('Client View'),
-                ),
               if (widget.onSignOut != null)
                 IconButton(
                   tooltip: 'Sign Out',

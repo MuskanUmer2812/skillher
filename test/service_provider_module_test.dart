@@ -87,21 +87,22 @@ void main() {
 
   testWidgets('Males are blocked from accessing Service Provider module',
       (tester) async {
-    var switched = false;
+    var signedOut = false;
     await tester.pumpWidget(
       MaterialApp(
         home: ServiceProviderShellScreen(
           providerId: 'u_usman09',
           providerName: 'Usman Ali',
           gender: UserGender.male,
-          onSwitchToClient: () => switched = true,
+          onSignOut: () => signedOut = true,
         ),
       ),
     );
 
     expect(find.text('Women-Only Service Provider Access'), findsOneWidget);
-    await tester.tap(find.text('Switch to Customer Mode'));
-    expect(switched, isTrue);
+    expect(find.text('Switch to Customer Mode'), findsNothing);
+    await tester.tap(find.text('Back to Sign In'));
+    expect(signedOut, isTrue);
   });
 
   testWidgets(
@@ -116,8 +117,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Dashboard Home starts with 0 services, 0 requests, 0 orders, 0.0 rating.
+    // 1. Dashboard Home starts with 0 services, 0 requests, 0 orders, 0.0 rating
+    // and contains no Customer/Client view switch button.
     expect(find.text('SERVICE PROVIDER PORTAL'), findsOneWidget);
+    expect(find.text('Client View'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('My Services'), findsOneWidget);
+    expect(find.text('Requests'), findsOneWidget);
+    expect(find.text('Chat'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
     expect(find.text('Ayesha Younas'), findsOneWidget);
     expect(find.text('0.0 (0)'), findsOneWidget);
     expect(find.text('Total Services'), findsOneWidget);

@@ -371,6 +371,7 @@ void main() {
     expect(find.text('SERVICE PROVIDER PORTAL'), findsOneWidget);
     expect(find.text('Total Services'), findsOneWidget);
     expect(find.text('My Services'), findsOneWidget);
+    expect(find.text('Client View'), findsNothing);
     expect(find.text('CLIENT DASHBOARD'), findsNothing);
   });
 
