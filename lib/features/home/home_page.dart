@@ -536,9 +536,6 @@ class _HomePageState extends State<HomePage> {
             providerPhone: user.phone ?? '',
             gender: user.gender,
             isAdminPreview: widget.isAdminPreview,
-            onSwitchToClient: widget.forcedPortal == null
-                ? () => _appState.switchActiveRole(SkillHerRole.customer)
-                : null,
             onSignOut: _handleSignOut,
           );
         }
