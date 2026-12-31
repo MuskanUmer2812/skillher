@@ -14,7 +14,9 @@ import 'package:skillher/widgets/skillher_scope.dart';
 void main() {
   testWidgets('WF-01 Onboarding opens and navigates to WF-02 Login',
       (tester) async {
-    await tester.pumpWidget(const SkillHerApp());
+    await tester.pumpWidget(
+      const SkillHerApp(startInGuestMode: false, showOnboarding: true),
+    );
 
     expect(find.text('SkillHer'), findsOneWidget);
     expect(find.text('Build Skills. Grow Income.'), findsOneWidget);

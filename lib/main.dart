@@ -5,6 +5,7 @@ import 'core/theme/skillher_theme.dart';
 import 'features/admin/admin_console_page.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/register_page.dart';
+import 'features/customer/screens/customer_shell_screen.dart';
 import 'features/home/home_page.dart';
 import 'features/home/models/home_models.dart';
 import 'features/onboarding/onboarding_page.dart';
@@ -16,14 +17,18 @@ void main() {
 }
 
 /// Root Material 3 widget coordinating SkillHerState and WF-01..WF-15 navigation.
+/// Launches directly into Customer Guest Mode (`CustomerShellScreen`) by default.
 class SkillHerApp extends StatefulWidget {
   /// Creates the root [SkillHerApp] widget.
-  /// Set [showOnboarding] to `false` in tests that start directly on Login.
+  /// Set [showOnboarding] to `false` in tests that start directly on Login,
+  /// or [startInGuestMode] to `false` when launching [OnboardingPage].
   const SkillHerApp({
     super.key,
+    bool? startInGuestMode,
     this.showOnboarding = true,
-  });
+  }) : startInGuestMode = startInGuestMode ?? showOnboarding;
 
+  final bool startInGuestMode;
   final bool showOnboarding;
 
   @override
@@ -129,6 +134,14 @@ class _SkillHerAppState extends State<SkillHerApp> {
         theme: SkillHerTheme.lightTheme,
         home: Builder(
           builder: (rootContext) {
+            if (widget.startInGuestMode) {
+              return CustomerShellScreen(
+                onFreelancerOrAdminAuthenticated: () => _routeAfterAuth(
+                  rootContext,
+                  _appState.currentUser.email,
+                ),
+              );
+            }
             if (!widget.showOnboarding) {
               return _buildLoginScreen(rootContext);
             }
