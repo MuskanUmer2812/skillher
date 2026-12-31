@@ -353,7 +353,7 @@ void main() {
     expect(find.text('Hire Verified SkillHer Professionals'), findsOneWidget);
     expect(find.text('FREELANCER DASHBOARD'), findsNothing);
 
-    // 2. Login as Freelancer (Ayesha) via quick chip -> opens FREELANCER DASHBOARD.
+    // 2. Login as Freelancer (Ayesha) via quick chip -> opens Service Provider Module.
     await tester.pumpWidget(
       const SkillHerApp(key: ValueKey('freelancer_app'), showOnboarding: false),
     );
@@ -368,8 +368,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    expect(find.text('FREELANCER DASHBOARD'), findsOneWidget);
-    expect(find.text('My Gigs'), findsOneWidget);
+    expect(find.text('SERVICE PROVIDER PORTAL'), findsOneWidget);
+    expect(find.text('Total Services'), findsOneWidget);
+    expect(find.text('My Services'), findsOneWidget);
     expect(find.text('CLIENT DASHBOARD'), findsNothing);
   });
 

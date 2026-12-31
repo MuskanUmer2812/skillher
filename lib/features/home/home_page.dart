@@ -13,6 +13,7 @@ import '../learn/learn_page.dart';
 import '../notifications/notifications_page.dart';
 import '../profile/profile_page.dart';
 import '../requests/service_requests_page.dart';
+import '../service_provider/screens/provider_shell_screen.dart';
 import '../services/service_detail_page.dart';
 import '../services/services_marketplace_page.dart';
 import 'client_home_view.dart';
@@ -526,6 +527,22 @@ class _HomePageState extends State<HomePage> {
     return AnimatedBuilder(
       animation: _appState,
       builder: (context, _) {
+        if (!_isClientPortal) {
+          final user = _appState.currentUser;
+          return ServiceProviderShellScreen(
+            providerId: user.userId,
+            providerName: widget.userName ?? user.fullName,
+            providerEmail: user.email,
+            providerPhone: user.phone ?? '',
+            gender: user.gender,
+            isAdminPreview: widget.isAdminPreview,
+            onSwitchToClient: widget.forcedPortal == null
+                ? () => _appState.switchActiveRole(SkillHerRole.customer)
+                : null,
+            onSignOut: _handleSignOut,
+          );
+        }
+
         final isUrdu = _appState.isUrdu;
         final womenTheme = Theme.of(context).copyWith(
           colorScheme: Theme.of(context).colorScheme.copyWith(

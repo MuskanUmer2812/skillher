@@ -183,8 +183,8 @@ class _LoginPageState extends State<LoginPage> {
                             message: SkillHerStrings.loginVoiceHelp,
                             onClose: () =>
                                 setState(() => _showVoiceGuide = false),
-                            accentColor: SkillHerTheme.teal,
-                            backgroundColor: SkillHerTheme.infoSurface,
+                            accentColor: SkillHerTheme.indigo,
+                            backgroundColor: SkillHerTheme.indigoTint,
                           ),
                         ],
                         const SizedBox(height: 16),
@@ -244,7 +244,7 @@ class _LoginPageState extends State<LoginPage> {
                             onPressed:
                                 _isLoading ? null : _showForgotPasswordDialog,
                             style: TextButton.styleFrom(
-                              foregroundColor: SkillHerTheme.teal,
+                              foregroundColor: SkillHerTheme.indigo,
                               minimumSize: const Size(48, 44),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: SkillHerTheme.spacingSm,
@@ -321,7 +321,7 @@ class _LoginPageState extends State<LoginPage> {
                               onPressed:
                                   _isLoading ? null : _handleCreateAccount,
                               style: TextButton.styleFrom(
-                                foregroundColor: SkillHerTheme.rose,
+                                foregroundColor: SkillHerTheme.indigo,
                                 minimumSize: const Size(48, 44),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 6,
@@ -384,7 +384,7 @@ class _LoginPageState extends State<LoginPage> {
                                     avatar: const Icon(
                                       Icons.shopping_bag_outlined,
                                       size: 15,
-                                      color: SkillHerTheme.teal,
+                                      color: SkillHerTheme.indigo,
                                     ),
                                     label: const Text(
                                       'Client',
@@ -401,7 +401,7 @@ class _LoginPageState extends State<LoginPage> {
                                     avatar: const Icon(
                                       Icons.admin_panel_settings_outlined,
                                       size: 15,
-                                      color: SkillHerTheme.rose,
+                                      color: SkillHerTheme.indigo,
                                     ),
                                     label: const Text(
                                       'Team Admin',

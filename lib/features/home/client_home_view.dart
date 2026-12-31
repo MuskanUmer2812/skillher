@@ -620,7 +620,7 @@ class ClientHomeView extends StatelessWidget {
                     onTap: onOpenServicesTab,
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
-                      width: 150,
+                      width: 164,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -708,12 +708,16 @@ class ClientHomeView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  isUrdu ? 'خدمات بُک کریں' : 'Book Trusted Services',
-                  style: const TextStyle(
-                    color: SkillHerTheme.navy,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    isUrdu ? 'خدمات بُک کریں' : 'Book Trusted Services',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: SkillHerTheme.navy,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 TextButton(

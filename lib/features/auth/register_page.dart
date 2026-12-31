@@ -400,7 +400,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             title: 'Client',
                             subtitle: 'Hire & book services',
                             icon: Icons.shopping_bag_outlined,
-                            accent: SkillHerTheme.teal,
+                            accent: SkillHerTheme.indigo,
                             selected:
                                 _femaleType == _FemaleAccountType.client,
                             onTap: () => _onFemaleTypeChanged(
@@ -441,14 +441,14 @@ class _RegisterPageState extends State<RegisterPage> {
                     else if (isAdultMale)
                       const _StatusNote(
                         icon: Icons.verified_user_outlined,
-                        color: SkillHerTheme.teal,
+                        color: SkillHerTheme.indigo,
                         text:
                             'Age verified (18+) • Role: Customer',
                       )
                     else
                       const _StatusNote(
                         icon: Icons.info_outline,
-                        color: SkillHerTheme.teal,
+                        color: SkillHerTheme.indigo,
                         text:
                             'Male users (18+) register as Customer accounts.',
                       ),
@@ -530,19 +530,10 @@ class _GenderPill extends StatelessWidget {
         height: 48,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          gradient: selected
-              ? (label == 'Male'
-                  ? const LinearGradient(
-                      colors: <Color>[SkillHerTheme.teal, SkillHerTheme.indigo],
-                    )
-                  : const LinearGradient(
-                      colors: <Color>[SkillHerTheme.indigo, SkillHerTheme.rose],
-                    ))
-              : null,
-          color: selected ? null : SkillHerTheme.cardSurface,
+          color: selected ? SkillHerTheme.indigo : SkillHerTheme.cardSurface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? Colors.transparent : SkillHerTheme.border,
+            color: selected ? SkillHerTheme.indigo : SkillHerTheme.border,
             width: 1.2,
           ),
         ),

@@ -5,48 +5,48 @@ import 'package:flutter/material.dart';
 class SkillHerTheme {
   SkillHerTheme._();
 
-  // Executive Bright Palette (crisp contrast, attractive for Male & Female users)
+  // Single cohesive professional primary color & crisp slate neutrals
   static const Color navy = Color(0xFF0F172A); // Deep Slate Ink for headings
-  static const Color indigo = Color(0xFF4F46E5); // Royal Electric Indigo primary
-  static const Color indigoDark = Color(0xFF3730A3);
-  static const Color purple = Color(0xFF7C3AED); // Royal Violet highlight
-  static const Color teal = Color(0xFF0D9488); // Crisp Emerald-Teal secondary
-  static const Color tealDark = Color(0xFF0F766E);
-  static const Color rose = Color(0xFFE11D48); // Coral-Rose accent
-  static const Color amber = Color(0xFFD97706); // Warm Amber for ratings/stars
-  static const Color blue = Color(0xFF2563EB); // Clean Ocean Blue
+  static const Color indigo = Color(0xFF3730A3); // Single Executive Indigo primary
+  static const Color indigoDark = Color(0xFF1E1B4B);
+  static const Color purple = Color(0xFF3730A3);
+  static const Color teal = Color(0xFF3730A3);
+  static const Color tealDark = Color(0xFF1E1B4B);
+  static const Color rose = Color(0xFFDC2626); // Clean crimson for errors/destructive only
+  static const Color amber = Color(0xFF3730A3);
+  static const Color blue = Color(0xFF3730A3);
 
   // Clean Luminous Surfaces & Crisp Hairline Borders
-  static const Color surface = Color(0xFFF5F7FC);
-  static const Color bgTop = Color(0xFFF1F5FF);
+  static const Color surface = Color(0xFFF8FAFC);
+  static const Color bgTop = Color(0xFFF8FAFC);
   static const Color bgMid = Color(0xFFF8FAFC);
-  static const Color bgBottom = Color(0xFFF0FDFA);
+  static const Color bgBottom = Color(0xFFF8FAFC);
   static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color infoSurface = Color(0xFFCCFBF1);
+  static const Color infoSurface = Color(0xFFEEF2FF);
   static const Color indigoTint = Color(0xFFEEF2FF);
-  static const Color roseTint = Color(0xFFFFE4E6);
+  static const Color roseTint = Color(0xFFFEF2F2);
   static const Color border = Color(0xFFE2E8F0);
   static const Color borderStrong = Color(0xFFCBD5E1);
   static const Color textPrimary = Color(0xFF0F172A);
   static const Color textSecondary = Color(0xFF64748B);
 
-  // Subtle Atmospheric Gradient & Hero Gradients
+  // Clean Single-Color Surfaces (No multi-color combination gradients)
   static const LinearGradient screenGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: <Color>[bgTop, bgMid, bgBottom],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: <Color>[bgTop, bgBottom],
   );
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[indigo, teal],
+    colors: <Color>[indigo, indigo],
   );
 
   static const LinearGradient heroBannerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFF1E1B4B), indigo, teal],
+    colors: <Color>[indigo, indigoDark],
   );
 
   // Airy multi-layer SaaS card shadows

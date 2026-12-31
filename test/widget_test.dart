@@ -240,7 +240,7 @@ void main() {
     await tester.pumpWidget(const SkillHerApp(showOnboarding: false));
 
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'ayesha@skillher.pk');
+    await tester.enterText(fields.at(0), 'usman@skillher.pk');
     await tester.enterText(fields.at(1), 'secret123');
 
     await tester.ensureVisible(find.text('Sign In'));
@@ -250,7 +250,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Assalam-o-Alaikum,'), findsOneWidget);
-    expect(find.text('Ayesha'), findsOneWidget);
+    expect(find.text('Usman'), findsOneWidget);
     expect(find.text('Voice Guide'), findsNothing);
     expect(find.text('Cooking'), findsNothing);
     expect(SkillHerHomeData.allowedCategories.length, 7);
@@ -259,7 +259,11 @@ void main() {
     await tester.tap(find.text('اردو'));
     await tester.pump();
     expect(find.text('السلام علیکم،'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -180));
+    await tester.pumpAndSettle();
     expect(find.text('سلائی'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 260));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('EN'));
     await tester.pump();
 
@@ -285,16 +289,22 @@ void main() {
   testWidgets('WF-04 -> WF-08 3-tap booking flow works end-to-end',
       (tester) async {
     final state = SkillHerAppState();
+    state.signInWithEmail('usman@skillher.pk');
 
     await tester.pumpWidget(
       SkillHerScope(
         state: state,
         child: MaterialApp(
           theme: SkillHerTheme.lightTheme,
-          home: const HomePage(userEmail: 'ayesha@skillher.pk'),
+          home: const HomePage(
+            userEmail: 'usman@skillher.pk',
+            initialRole: SkillHerRole.customer,
+            forcedPortal: SkillHerPortal.client,
+          ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -140));
     await tester.pumpAndSettle();
