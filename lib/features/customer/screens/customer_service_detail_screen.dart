@@ -54,13 +54,13 @@ class _CustomerServiceDetailScreenState
   Future<void> _handleRequestService() async {
     if (!widget.controller.isLoggedIn) {
       final authenticated = await widget.onRequireAuth(
-        'Service lene ke liye pehle Register ya Login karein.',
+        'Please register or login first to request a service.',
       );
       if (!mounted || !authenticated) return;
       showCustomerSnackBar(
         context,
         message:
-            'Login complete! Ab aap "${widget.service.title}" request kar sakte hain.',
+            'Login successful! You can now request "${widget.service.title}".',
       );
       return;
     }
@@ -78,13 +78,13 @@ class _CustomerServiceDetailScreenState
   Future<void> _handleChatTap() async {
     if (!widget.controller.isLoggedIn) {
       final authenticated = await widget.onRequireAuth(
-        'Provider se chat karne ke liye pehle Register ya Login karein.',
+        'Please register or login first to chat with the service provider.',
       );
       if (!mounted || !authenticated) return;
       showCustomerSnackBar(
         context,
         message:
-            'Welcome back! Service "${widget.service.title}" par wapas aa gaye hain.',
+            'Welcome back! You have returned to "${widget.service.title}".',
       );
       return;
     }

@@ -148,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('SkillHer Customer Access'), findsOneWidget);
     expect(
-      find.textContaining(RegExp('register ya login', caseSensitive: false)),
+      find.textContaining(RegExp('register or login', caseSensitive: false)),
       findsWidgets,
     );
 
@@ -302,12 +302,12 @@ void main() {
     await tapRequestAction('Chat with Provider');
     await tester.enterText(
       find.widgetWithText(TextField, 'Write a message...'),
-      'Assalam o Alaikum, measurements confirm kar dein.',
+      'Hello, please confirm my measurements.',
     );
     await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pumpAndSettle();
     expect(
-      find.text('Assalam o Alaikum, measurements confirm kar dein.'),
+      find.text('Hello, please confirm my measurements.'),
       findsOneWidget,
     );
 

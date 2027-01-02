@@ -70,7 +70,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   Future<void> _handleLearnTap() async {
     if (!widget.controller.isLoggedIn) {
       final loggedIn = await widget.onRequireAuth(
-        'Skills learning aur courses dekhne ke liye pehle Register ya Login karein.',
+        'Please register or login first to access skill courses and learning materials.',
       );
       if (!loggedIn || !mounted) return;
     }

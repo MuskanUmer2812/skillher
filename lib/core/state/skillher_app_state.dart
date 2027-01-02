@@ -9,9 +9,13 @@ import '../models/skillher_models.dart';
 /// - Services, Tutorials, Bookmarks, Portfolio, Requests (Flowchart 1B)
 /// - Real-Time Chat (`UC-09`), Notifications (`WF-12`), Moderation (`Flowchart 1C`)
 class SkillHerAppState extends ChangeNotifier {
-  SkillHerAppState() {
+  SkillHerAppState({this.preloadSampleData = true}) {
     _seedInitialData();
   }
+
+  /// When `false`, initializes only the 7 allowed categories and the Admin
+  /// account (`u_admin01`) so Admin Portal opens with all counters at `0`.
+  final bool preloadSampleData;
 
   // ── Core Collections (Mirroring Cloud Firestore Root Collections) ──────────
   final List<SkillHerUser> _users = <SkillHerUser>[];
@@ -955,6 +959,28 @@ class SkillHerAppState extends ChangeNotifier {
     _categories.addAll(SkillHerHomeData.allowedCategories);
     for (final cat in _categories) {
       _categoryActiveMap[cat.id] = true;
+    }
+
+    const adminUser = SkillHerUser(
+      userId: 'u_admin01',
+      fullName: 'Taimoor Khan (Admin)',
+      email: 'admin@skillher.pk',
+      gender: UserGender.male,
+      roles: <SkillHerRole>[SkillHerRole.admin],
+      skills: <String>[],
+      bio: 'SkillHer platform moderation & governance.',
+      city: 'Bannu',
+      isVerified: true,
+      isActive: true,
+      ratingAvg: 0.0,
+      ratingCount: 0,
+    );
+
+    if (!preloadSampleData) {
+      _users.add(adminUser);
+      _currentUser = null;
+      _activeRole = SkillHerRole.admin;
+      return;
     }
 
     _users.addAll(const <SkillHerUser>[

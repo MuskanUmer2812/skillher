@@ -79,10 +79,10 @@ class _CustomerShellScreenState extends State<CustomerShellScreen> {
 
     if (!_controller.isLoggedIn) {
       final prompt = switch (index) {
-        2 => 'Apni service requests dekhne ke liye pehle Register ya Login karein.',
-        3 => 'Service provider se chat karne ke liye pehle Register ya Login karein.',
-        4 => 'Apna Customer profile dekhne ke liye pehle Register ya Login karein.',
-        _ => 'Is feature ke liye pehle Register ya Login karein.',
+        2 => 'Please register or login first to view your service requests.',
+        3 => 'Please register or login first to chat with service providers.',
+        4 => 'Please register or login first to view your customer profile.',
+        _ => 'Please register or login first to access this feature.',
       };
       final authenticated = await _requireAuthentication(prompt);
       if (!authenticated || !mounted) return;
@@ -222,7 +222,7 @@ class _CustomerShellScreenState extends State<CustomerShellScreen> {
                     padding: const EdgeInsets.only(right: 12),
                     child: FilledButton(
                       onPressed: () => _requireAuthentication(
-                        'Register ya Login karein services book aur chat karne ke liye.',
+                        'Please register or login to request services and chat with providers.',
                         initialRegisterTab: false,
                       ),
                       style: FilledButton.styleFrom(

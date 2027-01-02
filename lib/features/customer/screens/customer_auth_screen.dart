@@ -347,7 +347,7 @@ class _CustomerAuthScreenState extends State<CustomerAuthScreen> {
                         const SizedBox(height: 8),
                         const Divider(height: 16),
                         const Text(
-                          'Service Provider ya Admin login karna ho to Login tab mein email use karein (e.g. ayesha@skillher.pk ya admin@skillher.pk).',
+                          'To sign in as a Service Provider or Admin, use their email on the Login tab (e.g. ayesha@skillher.pk or admin@skillher.pk).',
                           style: TextStyle(
                             color: ProviderTheme.muted,
                             fontSize: 11.5,
@@ -382,7 +382,7 @@ class _CustomerAuthScreenState extends State<CustomerAuthScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Dono Male aur Female Customers account bana kar services request aur chat kar sakte hain.',
+            'Both Male and Female customers can create an account to request services and chat with providers.',
             style: TextStyle(
               color: ProviderTheme.muted,
               fontSize: 12.5,
